@@ -188,12 +188,19 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     var button = new FavoritedColorButton(xOffset + 69 + (i % 3) * perXOffset, yOffset + (i / 3) * perYOffset, i, color, (b) -> {
                         if (b instanceof FavoritedColorButton favoritedColorButton) {
                             if (favoritedColorButton.particleColor != null) {
-                                if (favoritedColorButton.particleColor instanceof GradientParticleColor) {
+                                if (favoritedColorButton.particleColor instanceof GradientParticleColor gradientParticleColor) {
                                     gradientMode = true;
+                                    particleColor = gradientParticleColor;
+                                    displayColor = particleColor;
+                                    applyColor(particleColor);
+                                    setSlidersFromColor(gradientParticleColor.color1);
+                                    onGradientPressed(gradient1);
+                                    propertyHolder.set(getType(), property);
                                     updateModeButtons();
+                                } else {
+                                    setSlidersFromColor(favoritedColorButton.particleColor);
+                                    applyColor(favoritedColorButton.particleColor);
                                 }
-                                setSlidersFromColor(favoritedColorButton.particleColor);
-                                applyColor(favoritedColorButton.particleColor);
                             } else {
                                 DocPlayerData.favoriteColors.set(favoritedColorButton.index, particleColor);
                                 favoritedColorButton.particleColor = particleColor;
@@ -250,8 +257,9 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     if (particleColor.getType() == ParticleColorRegistry.CONSTANT_TYPE.get()) {
                         gradient1.particleColor = particleColor;
                         particleColor = new GradientParticleColor(gradient1.particleColor, gradient2.particleColor == ParticleColor.NONE ? null : gradient2.particleColor, gradient3.particleColor, 200);
-                        propertyHolder.set(getType(), property);
                         displayColor = particleColor;
+                        propertyHolder.set(getType(), property);
+
                     }
                     updateModeButtons();
                 });

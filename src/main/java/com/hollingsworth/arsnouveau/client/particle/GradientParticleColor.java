@@ -120,7 +120,6 @@ public class GradientParticleColor extends ParticleColor {
     @Override
     public ParticleColor transition(int ticks) {
         ParticleColor[] frames = frames();
-        // callers advance 20 per game tick, so this moves transitionTime frames per game tick
         long scaled = (long) ticks * Math.max(transitionTime, 1) / 20;
         int pos = (int) Math.floorMod(tickOffset + scaled, 2L * frames.length);
         return frames[pos < frames.length ? pos : 2 * frames.length - 1 - pos];
