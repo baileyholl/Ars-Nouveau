@@ -1688,6 +1688,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.right_click_to_remove", "Right-click to remove");
         add("ars_nouveau.solid_mode", "Solid Color Mode");
         add("ars_nouveau.gradient_mode", "Gradient Color Mode");
+        add("ars_nouveau.gradient_color_2", "Optional, right-click to remove.");
     }
 
     public void addCategory(String key, String value) {

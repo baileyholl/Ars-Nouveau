@@ -4,12 +4,10 @@ import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.api.documentation.DocPlayerData;
 import com.hollingsworth.arsnouveau.api.particle.configurations.ParticleConfigWidgetProvider;
+import com.hollingsworth.arsnouveau.api.registry.ParticleColorRegistry;
 import com.hollingsworth.arsnouveau.api.registry.ParticlePropertyRegistry;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
-import com.hollingsworth.arsnouveau.client.gui.Color;
-import com.hollingsworth.arsnouveau.client.gui.HSLColor;
-import com.hollingsworth.arsnouveau.client.gui.HueSlider;
-import com.hollingsworth.arsnouveau.client.gui.SatLumSlider;
+import com.hollingsworth.arsnouveau.client.gui.*;
 import com.hollingsworth.arsnouveau.client.gui.buttons.ColorPresetButton;
 import com.hollingsworth.arsnouveau.client.gui.buttons.FavoritedColorButton;
 import com.hollingsworth.arsnouveau.client.gui.buttons.FramedImageButton;
@@ -84,8 +82,10 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
             ColorPresetButton gradient3;
             List<SelectedParticleButton> selectableButtons = new ArrayList<>();
             NoShadowTextField textField;
-            boolean syncingSliders;
             boolean gradientMode;
+            HorizontalSlider gradientSlider;
+            FramedImageButton solidButton;
+            FramedImageButton gradientButton;
 
             @Override
             public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
@@ -94,7 +94,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                 int xOffset = x + 7;
                 int yOffset = y + 18;
 
-                DocClientUtils.blit(graphics, DocAssets.SPELLSTYLE_COLOR_PREVIEW, xOffset, yOffset);
+                DocClientUtils.blit(graphics, DocAssets.SPELL_STYLE_BUTTON, xOffset, yOffset, 70, 14);
                 int hueOffset = 35;
                 DocClientUtils.drawParagraph(Component.translatable("ars_nouveau.hue"), graphics, x + 8, y + hueOffset, width, mouseX, mouseY, partialTicks);
                 DocClientUtils.drawParagraph(Component.translatable("ars_nouveau.sat"), graphics, x + 8, y + hueOffset + 20, width, mouseX, mouseY, partialTicks);
@@ -104,16 +104,37 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
             @Override
             public void renderBg(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
                 super.renderBg(graphics, mouseX, mouseY, partialTicks);
-                Color color = new Color(displayColor.transition(ClientInfo.ticksInGame * 20).getColor(), false);
+
+                Color color;
+                if (displayColor instanceof RainbowParticleColor) {
+                    color = new Color(displayColor.transition(ClientInfo.ticksInGame * 20).getColor(), false);
+                } else {
+                    color = new Color(displayColor.getColor(), false);
+                }
 
                 int xOffset = 160;
                 int yOffset = 35;
-                graphics.fill(xOffset + 2, yOffset + 3, xOffset - 2 + DocAssets.SPELLSTYLE_COLOR_PREVIEW.width(), yOffset - 3 + DocAssets.SPELLSTYLE_COLOR_PREVIEW.height(), color.getRGB());
-
-                graphics.fill(xOffset + 3, yOffset + 2, xOffset - 3 + DocAssets.SPELLSTYLE_COLOR_PREVIEW.width(), yOffset - 2 + DocAssets.SPELLSTYLE_COLOR_PREVIEW.height(), color.getRGB());
+                int width = 70;
+                int height = 14;
+                graphics.fill(xOffset + 2, yOffset + 3, xOffset - 2 + width, yOffset - 3 + height, color.getRGB());
+                graphics.fill(xOffset + 3, yOffset + 2, xOffset - 3 + width, yOffset - 2 + height, color.getRGB());
 
                 if (gradientMode) {
                     DocClientUtils.blit(graphics, DocAssets.SPELLSTYLE_GRADIENT_MENU, xOffset, 114);
+
+                    if (particleColor instanceof GradientParticleColor gradient) {
+                        int totalSlices = 52;
+                        ParticleColor[] frames = gradient.frames();
+                        for (int i = 0; i < totalSlices; i++) {
+                            ParticleColor frame = frames[i * (frames.length - 1) / (totalSlices - 1)];
+                            Color gradientColor = new Color(frame.getColor(), false);
+                            if (i == 0 || i == totalSlices - 1) {
+                                graphics.fill(xOffset + 6 + i, yOffset + 115, xOffset + 7 + i, yOffset + 123, gradientColor.getRGB());
+                            } else {
+                                graphics.fill(xOffset + 6 + i, yOffset + 114, xOffset + 7 + i, yOffset + 124, gradientColor.getRGB());
+                            }
+                        }
+                    }
                 }
 
             }
@@ -123,16 +144,16 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                 int hueOffset = 45;
                 int xOffset = x + 7;
                 hueSlider = new HueSlider(xOffset, y + hueOffset, false, () -> HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()), (val) -> {
-                    setColorFromSliders();
+                    applyColor(HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()).toColor().toParticle());
                 });
                 saturation = new SatLumSlider(xOffset, y + hueOffset + 20, false, false, () -> HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()), (val) -> {
-                    setColorFromSliders();
+                    applyColor(HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()).toColor().toParticle());
                 });
                 lightness = new SatLumSlider(xOffset, y + hueOffset + 40, false, true, () -> HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()), (val) -> {
-                    setColorFromSliders();
+                    applyColor(HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()).toColor().toParticle());
                 });
 
-                textField = new NoShadowTextField(Minecraft.getInstance().font, xOffset, y + 17, 100, 20, Component.empty());
+                textField = new NoShadowTextField(Minecraft.getInstance().font, xOffset, y + 15, 100, 20, Component.empty());
                 setSlidersFromColor(particleColor);
                 int numPerRow = 4;
                 int perXOffset = 13;
@@ -167,6 +188,10 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     var button = new FavoritedColorButton(xOffset + 69 + (i % 3) * perXOffset, yOffset + (i / 3) * perYOffset, i, color, (b) -> {
                         if (b instanceof FavoritedColorButton favoritedColorButton) {
                             if (favoritedColorButton.particleColor != null) {
+                                if (favoritedColorButton.particleColor instanceof GradientParticleColor) {
+                                    gradientMode = true;
+                                    updateModeButtons();
+                                }
                                 setSlidersFromColor(favoritedColorButton.particleColor);
                                 applyColor(favoritedColorButton.particleColor);
                             } else {
@@ -209,49 +234,135 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     }
                 });
 
-                widgets.add(new FramedImageButton(x + 80, y + 18, DocAssets.SPELLSTYLE_SOLID_MODE, 16, 16, (b) -> {
+                solidButton = new FramedImageButton(x + 78, y + 18, DocAssets.SPELLSTYLE_SOLID_MODE, 14, 14, (b) -> {
                     gradientMode = false;
+                    if (particleColor instanceof GradientParticleColor gradientParticleColor) {
+                        particleColor = gradientParticleColor.color1;
+                        propertyHolder.set(getType(), property);
+                    }
                     updateModeButtons();
-                }).withTooltip(Component.translatable("ars_nouveau.solid_mode")));
+                });
+                solidButton.withTooltip(Component.translatable("ars_nouveau.solid_mode"));
+                widgets.add(solidButton);
 
-                widgets.add(new FramedImageButton(x + 98, y + 18, DocAssets.SPELLSTYLE_GRADIENT_MODE, 16, 16, (b) -> {
+                gradientButton = new FramedImageButton(x + 93, y + 18, DocAssets.SPELLSTYLE_GRADIENT_MODE, 14, 14, (b) -> {
                     gradientMode = true;
+                    if (particleColor.getType() == ParticleColorRegistry.CONSTANT_TYPE.get()) {
+                        gradient1.particleColor = particleColor;
+                        particleColor = new GradientParticleColor(gradient1.particleColor, gradient2.particleColor == ParticleColor.NONE ? null : gradient2.particleColor, gradient3.particleColor, 200);
+                        propertyHolder.set(getType(), property);
+                        displayColor = particleColor;
+                    }
                     updateModeButtons();
-                }).withTooltip(Component.translatable("ars_nouveau.gradient_mode")));
+                });
+                gradientButton.withTooltip(Component.translatable("ars_nouveau.gradient_mode"));
+                widgets.add(gradientButton);
                 widgets.add(rainbowButton);
                 widgets.add(textField);
                 widgets.add(hueSlider);
                 widgets.add(saturation);
                 widgets.add(lightness);
                 widgets.add(noneButton);
-                updateSelectedColor();
                 gradientMode = particleColor instanceof GradientParticleColor;
+                gradient1 = new ColorPresetButton(x + 11, y + 101, ParticleColor.BLUE, (b) -> onGradientPressed(gradient1));
+                gradient2 = new ColorPresetButton(x + 33, y + 101, ParticleColor.NONE, (b) -> onGradientPressed(gradient2)) {
+                    @Override
+                    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+                        if (button == 1) {
+                            this.particleColor = ParticleColor.NONE;
+                            setGradientColor();
+                            return true;
+                        }
+                        return super.mouseReleased(mouseX, mouseY, button);
+                    }
+                };
+                gradient2.withTooltip(Component.translatable("ars_nouveau.gradient_color_2"));
+                gradient3 = new ColorPresetButton(x + 55, y + 101, ParticleColor.RED, (b) -> onGradientPressed(gradient3));
+                gradientSlider = new HorizontalSlider(x + 20, y + 118, DocAssets.SPELLSTYLE_SLIDER_BAR_GRADIENT, DocAssets.SPELLSTYLE_SLIDER, Component.empty(), Component.empty(), 5, 200, 40, 5, 1, false, (value) -> {
+                    if (particleColor instanceof GradientParticleColor gradientParticleColor) {
+                        setGradientColor();
+                    }
+                });
+                if (particleColor instanceof GradientParticleColor gradientParticleColor) {
+                    gradient1.particleColor = gradientParticleColor.color1;
+                    gradient2.particleColor = gradientParticleColor.color2;
+                    gradient3.particleColor = gradientParticleColor.color3;
+                    gradientSlider.setValue(gradientParticleColor.transitionTime());
+                }
+
+                if (gradientMode && !gradient1.selected && !gradient2.selected && !gradient3.selected) {
+                    gradient1.selected = true;
+                    setDisplayColor(gradient1.particleColor);
+                }
+
+                widgets.add(gradient1);
+                widgets.add(gradient2);
+                widgets.add(gradient3);
+                widgets.add(gradientSlider);
+                updateSelectedColor();
                 updateModeButtons();
+            }
+
+            public void onGradientPressed(ColorPresetButton gradientButton) {
+                this.gradient1.selected = gradientButton == gradient1;
+                this.gradient2.selected = gradientButton == gradient2;
+                this.gradient3.selected = gradientButton == gradient3;
+                setDisplayColor(gradientButton.particleColor);
+                setSlidersFromColor(gradientButton.particleColor);
+            }
+
+            public void setDisplayColor(ParticleColor color) {
+                displayColor = color == null ? ParticleColor.NONE : color;
+                textField.setTextColor(displayColor.getOppositeColor().getColor());
+                if (!textField.value.equals(displayColor.toHex())) {
+                    textField.value = displayColor.toHex();
+                }
             }
 
             public void updateModeButtons() {
                 for (var b : selectableButtons) {
                     b.visible = !gradientMode;
                 }
-            }
-
-            public void setColorFromSliders() {
-                if (syncingSliders) {
-                    return;
-                }
-                applyColor(HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()).toColor().toParticle());
+                gradient1.visible = gradientMode;
+                gradient2.visible = gradientMode;
+                gradient3.visible = gradientMode;
+                gradientSlider.visible = gradientMode;
+                solidButton.selected = !gradientMode;
+                gradientButton.selected = gradientMode;
             }
 
             public void applyColor(ParticleColor color) {
                 tintDisabled = false;
-                particleColor = color;
-                displayColor = color;
-                propertyHolder.set(getType(), property);
-                textField.setTextColor(color.getOppositeColor().getColor());
-                if (!textField.value.equals(color.toHex())) {
-                    textField.value = color.toHex();
+                if (!gradientMode) {
+                    particleColor = color;
+                    displayColor = color;
+                    propertyHolder.set(getType(), property);
+                    updateSelectedColor();
+                    setDisplayColor(color);
+                } else {
+                    if (color.getType() == ParticleColorRegistry.CONSTANT_TYPE.get()) {
+                        if (gradient1.selected) {
+                            gradient1.particleColor = color;
+                        } else if (gradient2.selected) {
+                            gradient2.particleColor = color;
+                        } else if (gradient3.selected) {
+                            gradient3.particleColor = color;
+                        }
+                        setDisplayColor(color);
+                    } else if (color instanceof GradientParticleColor gradientParticleColor) {
+                        gradient1.particleColor = gradientParticleColor.color1;
+                        gradient2.particleColor = gradientParticleColor.color2;
+                        gradient3.particleColor = gradientParticleColor.color3;
+                        gradientSlider.setValue(gradientParticleColor.transitionTime());
+                    }
+                    setGradientColor();
                 }
-                updateSelectedColor();
+            }
+
+            public void setGradientColor() {
+                ParticleColor gradient = new GradientParticleColor(gradient1.particleColor, gradient2.particleColor, gradient3.particleColor, (int) gradientSlider.getValue());
+                particleColor = gradient;
+                propertyHolder.set(getType(), property);
             }
 
             public void select(SelectedParticleButton active) {
@@ -279,12 +390,13 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
             }
 
             public void setSlidersFromColor(ParticleColor preset) {
-                syncingSliders = true;
+                if (preset == null) {
+                    return;
+                }
                 HSLColor color = HSLColor.rgb(preset.getRedInt(), preset.getGreenInt(), preset.getBlueInt());
-                hueSlider.setValue(color.getHue());
-                saturation.setValue(color.getSaturation());
-                lightness.setValue(color.getLightness());
-                syncingSliders = false;
+                hueSlider.setValueNoUpdate(color.getHue());
+                saturation.setValueNoUpdate(color.getSaturation());
+                lightness.setValueNoUpdate(color.getLightness());
             }
 
             @Override
@@ -293,7 +405,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     DocClientUtils.blit(graphics, DocAssets.STYLE_ICON_NONE, x, y);
                     return;
                 }
-                Color color = new Color(displayColor.transition(ClientInfo.ticksInGame * 20).getColor(), false);
+                Color color = new Color(particleColor.transition(ClientInfo.ticksInGame * 20).getColor(), false);
                 graphics.fill(x + 3, y + 2, x + 11, y + 3, color.getRGB());
                 graphics.fill(x + 2, y + 3, x + 12, y + 11, color.getRGB());
                 graphics.fill(x + 3, y + 11, x + 11, y + 12, color.getRGB());

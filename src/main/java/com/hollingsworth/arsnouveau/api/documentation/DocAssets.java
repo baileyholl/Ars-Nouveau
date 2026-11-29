@@ -86,10 +86,10 @@ public class DocAssets {
     public static final BlitInfo DOUBLE_NESTED_ENTRY_BUTTON = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter3.png"), 92, 14);
     public static final BlitInfo TRIPLE_NESTED_ENTRY_BUTTON = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter4.png"), 79, 14);
 
-    public static final BlitInfo DOC_ENTRY_BUTTON_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter_selected.png"), 118, 14);
-    public static final BlitInfo NESTED_ENTRY_BUTTON_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter2_selected.png"), 105, 14);
-    public static final BlitInfo DOUBLE_NESTED_ENTRY_BUTTON_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter3_selected.png"), 92, 14);
-    public static final BlitInfo TRIPLE_NESTED_ENTRY_BUTTON_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter4_selected.png"), 79, 14);
+    public static final BlitInfo DOC_ENTRY_BUTTON_SELECTED = BlitInfo.gui("doc_button_chapter_selected.png", 118, 14);
+    public static final BlitInfo NESTED_ENTRY_BUTTON_SELECTED = BlitInfo.gui("doc_button_chapter2_selected.png", 105, 14);
+    public static final BlitInfo DOUBLE_NESTED_ENTRY_BUTTON_SELECTED = BlitInfo.gui("doc_button_chapter3_selected.png", 92, 14);
+    public static final BlitInfo TRIPLE_NESTED_ENTRY_BUTTON_SELECTED = BlitInfo.gui("doc_button_chapter4_selected.png", 79, 14);
 
     public static final BlitInfo SAVE_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_save_bar.png"), 56, 15);
     public static final BlitInfo TEST_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/test_icon.png"), 12, 12);
@@ -109,9 +109,9 @@ public class DocAssets {
     public static final BlitInfo SPELLSTYLE_FRAME = new BlitInfo(ArsNouveau.prefix("textures/gui/spellstyle_button_empty.png"), 14, 14);
     public static final BlitInfo SPELLSTYLE_COLOR_PREVIEW = new BlitInfo(ArsNouveau.prefix("textures/gui/spellstyle_preview_color.png"), 70, 16);
     public static final BlitInfo SPELLSTYLE_RAINBOW = new BlitInfo(ArsNouveau.prefix("textures/gui/doc_spellstyle_rainbow.png"), 8, 8);
-    public static final BlitInfo SPELLSTYLE_GRADIENT_MODE = BlitInfo.gui("doc_spellstyle_mode_gradient.png", 16, 16);
-    public static final BlitInfo SPELLSTYLE_SOLID_MODE = BlitInfo.gui("doc_spellstyle_mode_solid.png", 16, 16);
-    public static final BlitInfo SPELLSTYLE_GRADIENT_PREVIEW = BlitInfo.gui("doc_spellstyle_preview_gradient.png", 56, 16);
+    public static final BlitInfo SPELLSTYLE_GRADIENT_MODE = BlitInfo.gui("doc_spellstyle_mode_gradient.png", 14, 14);
+    public static final BlitInfo SPELLSTYLE_SOLID_MODE = BlitInfo.gui("doc_spellstyle_mode_solid.png", 14, 14);
+    public static final BlitInfo SPELLSTYLE_GRADIENT_PREVIEW = BlitInfo.gui("doc_spellstyle_preview_gradient.png", 56, 14);
     public static final BlitInfo SPELLSTYLE_GRADIENT_MENU = BlitInfo.gui("doc_spellstyle_menu_gradient.png", 64, 51);
     public static final BlitInfo SPELLSTYLE_BUTTON_12 = BlitInfo.gui("doc_spellstyle_button_12x12.png", 12, 12);
     public static final NineSlicedImage SPELL_STYLE_BUTTON = new NineSlicedImage(DocAssets.SPELLSTYLE_BUTTON_12, 3, 3);
@@ -119,12 +119,15 @@ public class DocAssets {
     public static final BlitInfo SPELLSTYLE_BUTTON_12_CLEAR = BlitInfo.gui("doc_spellstyle_button_12x12_clear.png", 12, 12);
     public static final BlitInfo SPELLSTYLE_BUTTON_SELECTED_12 = BlitInfo.gui("doc_spellstyle_button_selected_12x12.png", 12, 12);
     public static final NineSlicedImage SPELL_STYLE_BUTTON_SELECTED = new NineSlicedImage(DocAssets.SPELLSTYLE_BUTTON_SELECTED_12, 3, 3);
+    public static final BlitInfo SPELLSTYLE_BUTTON_SELECTED_14 = BlitInfo.gui("doc_spellstyle_button_selected_14x14.png", 14, 14);
     public static final BlitInfo SPELLSTYLE_BUTTON_SELECTED_16 = BlitInfo.gui("doc_spellstyle_button_selected_16x16.png", 16, 16);
     public static final BlitInfo SPELLSTYLE_SLIDER = BlitInfo.gui("doc_spellstyle_slider.png", 5, 9);
+    public static final BlitInfo SPELLSTYLE_SLIDER_BAR_GRADIENT = BlitInfo.gui("doc_spellstyle_slider_bar_gradient.png", 38, 7);
     public static final BlitInfo SPELLSTYLE_SLIDER_2 = BlitInfo.gui("doc_spellstyle_slider2.png", 5, 9);
     public static final BlitInfo SPELLSTYLE_BUTTON_BIG = new BlitInfo(ArsNouveau.prefix("textures/gui/spellstyle_button_big.png"), 16, 16);
     public static final BlitInfo PARTICLES_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/particles_icon.png"), 14, 14);
     public static final BlitInfo CHAPTER_BUTTON_NO_ITEM = new BlitInfo(ArsNouveau.prefix("textures/gui/documentation/doc_button_chapter_text_only.png"), 118, 14);
+    public static final BlitInfo CHAPTER_BUTTON_NO_ITEM_SELECTED = BlitInfo.gui("doc_button_chapter_text_only_selected.png", 118, 14);
     public static final BlitInfo SPEED_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/speed_icon.png"), 14, 14);
     public static final BlitInfo SPELL_TAB_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/spell_tab.png"), 18, 13);
     public static final BlitInfo SPELL_TAB_ICON_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/spell_tab_selected.png"), 18, 13);

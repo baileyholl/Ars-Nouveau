@@ -115,6 +115,9 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
             DocEntryButton button = new DocEntryButton(0, 0, ItemStack.EMPTY, getTypeName(key), (b) -> {
                 selectedData = particleType.getValue();
                 type = key;
+                for (DocEntryButton other : buttons) {
+                    other.isSelected = other == b;
+                }
                 onDependenciesChanged.run();
             }).setFavoritable(() -> DocPlayerData.favoriteParticles.contains(key), (b) -> {
                 if (DocPlayerData.favoriteParticles.contains(key)) {
@@ -123,6 +126,7 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
                     DocPlayerData.favoriteParticles.add(key);
                 }
             });
+            button.isSelected = key == type;
             buttons.add(button);
         }
 

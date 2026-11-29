@@ -24,11 +24,7 @@ public class FramedImageButton extends NuggetImageButton {
 
     @Override
     protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        if (selected) {
-            DocClientUtils.blit(graphics, selectedFrame, x, y, width, height);
-        } else {
-            DocClientUtils.blit(graphics, frame, x, y, width, height);
-        }
         super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
+        DocClientUtils.blit(graphics, selected ? selectedFrame : frame, x, y, width, height);
     }
 }
