@@ -245,6 +245,8 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     gradientMode = false;
                     if (particleColor instanceof GradientParticleColor gradientParticleColor) {
                         particleColor = gradientParticleColor.color1;
+                        applyColor(particleColor);
+                        setSlidersFromColor(particleColor);
                         propertyHolder.set(getType(), property);
                     }
                     updateModeButtons();
@@ -254,13 +256,14 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
 
                 gradientButton = new FramedImageButton(x + 93, y + 18, DocAssets.SPELLSTYLE_GRADIENT_MODE, 14, 14, (b) -> {
                     gradientMode = true;
+                    tintDisabled = false;
                     if (particleColor.getType() == ParticleColorRegistry.CONSTANT_TYPE.get()) {
-                        gradient1.particleColor = particleColor;
+                        gradient1.particleColor = particleColor == ParticleColor.NONE ? ParticleColor.WHITE : particleColor;
                         particleColor = new GradientParticleColor(gradient1.particleColor, gradient2.particleColor == ParticleColor.NONE ? null : gradient2.particleColor, gradient3.particleColor, 200);
                         displayColor = particleColor;
                         propertyHolder.set(getType(), property);
-
                     }
+                    onGradientPressed(gradient1);
                     updateModeButtons();
                 });
                 gradientButton.withTooltip(Component.translatable("ars_nouveau.gradient_mode"));
@@ -299,8 +302,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                 }
 
                 if (gradientMode && !gradient1.selected && !gradient2.selected && !gradient3.selected) {
-                    gradient1.selected = true;
-                    setDisplayColor(gradient1.particleColor);
+                    onGradientPressed(gradient1);
                 }
 
                 widgets.add(gradient1);
@@ -409,7 +411,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
 
             @Override
             public void renderIcon(GuiGraphics graphics, int x, int y, int mouseX, int mouseY, float partialTicks) {
-                if (particleColor == ParticleColor.NONE) {
+                if (tintDisabled) {
                     DocClientUtils.blit(graphics, DocAssets.STYLE_ICON_NONE, x, y);
                     return;
                 }

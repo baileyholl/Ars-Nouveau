@@ -170,11 +170,11 @@ public class GradientParticleColor extends ParticleColor {
         if (o == null || getClass() != o.getClass()) return false;
         if (!super.equals(o)) return false;
         GradientParticleColor that = (GradientParticleColor) o;
-        return transitionTime == that.transitionTime && Objects.equals(color1, that.color1) && Objects.equals(color2, that.color2);
+        return transitionTime == that.transitionTime && Objects.equals(color1, that.color1) && Objects.equals(color2, that.color2) && Objects.equals(color3, that.color3);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), color1, color2, transitionTime);
+        return Objects.hash(super.hashCode(), color1, color2, transitionTime, color3);
     }
 }
