@@ -18,6 +18,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -39,6 +40,8 @@ public class SpellContext implements Cloneable {
     private ItemStack casterTool = ItemStack.EMPTY;
     @Nullable
     private LivingEntity caster;
+    @Nullable
+    private DamageSource triggeringDamageSource;
 
     private int currentIndex;
 
@@ -102,6 +105,15 @@ public class SpellContext implements Cloneable {
             this.caster = livingCaster.livingEntity;
         }
         return this;
+    }
+
+    public SpellContext withTriggeringDamageSource(@Nullable DamageSource source) {
+        this.triggeringDamageSource = source;
+        return this;
+    }
+
+    public @Nullable DamageSource getTriggeringDamageSource() {
+        return triggeringDamageSource;
     }
 
     public SpellContext withParent(SpellContext parent) {
