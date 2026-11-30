@@ -42,10 +42,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.TargetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.DimensionTransition;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -403,6 +400,13 @@ public class EntityProjectileSpell extends ColoredProjectile implements GeoEntit
             if (event.isCanceled()) {
                 return;
             }
+
+            Vec3 hitPos = result.getLocation();
+            if (result instanceof EntityHitResult entityHit) {
+                AABB box = entityHit.getEntity().getBoundingBox();
+                hitPos = box.clip(position(), getNextHitPosition()).orElse(box.getCenter());
+            }
+            resolveEmitter.setPosition(hitPos);
 
             if (result instanceof EntityHitResult entityHitResult) {
                 if (entityHitResult.getEntity().equals(this.getOwner())) return;
