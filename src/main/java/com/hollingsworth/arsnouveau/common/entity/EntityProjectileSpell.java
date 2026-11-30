@@ -141,6 +141,9 @@ public class EntityProjectileSpell extends ColoredProjectile implements GeoEntit
             castSound.playSound(level, getX(), getY(), getZ());
         }
         age++;
+        if (this.level.isClientSide && this.age >= getParticleDelay()) {
+            playParticles();
+        }
         if ((!level.isClientSide && this.age > getExpirationTime()) || (!level.isClientSide && resolver() == null)) {
             this.remove(RemovalReason.DISCARDED);
             return;
@@ -159,9 +162,6 @@ public class EntityProjectileSpell extends ColoredProjectile implements GeoEntit
             redirected = false;
         } else {
             tickNextPosition();
-        }
-        if (this.level.isClientSide && this.age >= getParticleDelay()) {
-            playParticles();
         }
     }
 
@@ -401,6 +401,13 @@ public class EntityProjectileSpell extends ColoredProjectile implements GeoEntit
                 return;
             }
 
+            Vec3 hitPos = result.getLocation();
+            if (result instanceof EntityHitResult entityHit) {
+                AABB box = entityHit.getEntity().getBoundingBox();
+                hitPos = box.clip(position(), getNextHitPosition()).orElse(box.getCenter());
+            }
+            resolveEmitter.setPosition(hitPos);
+
             if (result instanceof EntityHitResult entityHitResult) {
                 if (entityHitResult.getEntity().equals(this.getOwner())) return;
                 if (this.resolver() != null) {
@@ -439,7 +446,6 @@ public class EntityProjectileSpell extends ColoredProjectile implements GeoEntit
                 sendResolveParticles();
                 attemptRemoval();
             }
-
         }
     }
 

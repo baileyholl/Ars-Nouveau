@@ -255,14 +255,18 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                 widgets.add(solidButton);
 
                 gradientButton = new FramedImageButton(x + 93, y + 18, DocAssets.SPELLSTYLE_GRADIENT_MODE, 14, 14, (b) -> {
+                    if (gradientMode) {
+                        return;
+                    }
                     gradientMode = true;
                     tintDisabled = false;
-                    if (particleColor.getType() == ParticleColorRegistry.CONSTANT_TYPE.get()) {
-                        gradient1.particleColor = particleColor == ParticleColor.NONE ? ParticleColor.WHITE : particleColor;
-                        particleColor = new GradientParticleColor(gradient1.particleColor, gradient2.particleColor == ParticleColor.NONE ? null : gradient2.particleColor, gradient3.particleColor, 200);
-                        displayColor = particleColor;
-                        propertyHolder.set(getType(), property);
+                    if (particleColor.getType() != ParticleColorRegistry.CONSTANT_TYPE.get()) {
+                        particleColor = ParticleColor.WHITE;
                     }
+                    gradient1.particleColor = particleColor == ParticleColor.NONE ? ParticleColor.WHITE : particleColor;
+                    particleColor = new GradientParticleColor(gradient1.particleColor, gradient2.particleColor == ParticleColor.NONE ? null : gradient2.particleColor, gradient3.particleColor, gradientSlider.getValueInt());
+                    displayColor = particleColor;
+                    propertyHolder.set(getType(), property);
                     onGradientPressed(gradient1);
                     updateModeButtons();
                 });

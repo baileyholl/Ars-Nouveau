@@ -104,6 +104,10 @@ public class GradientParticleColor extends ParticleColor {
     @Deprecated(forRemoval = true) // Goes away when ParticleColor is no longer parent class
     public GradientParticleColor(int r, int g, int b) {
         super(r, g, b);
+        this.color1 = new ParticleColor(r, g, b);
+        this.color2 = null;
+        this.color3 = ParticleColor.GRAY;
+        this.transitionTime = 20;
         this.tickOffset = 0;
     }
 
