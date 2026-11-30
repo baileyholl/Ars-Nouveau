@@ -528,6 +528,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.familiar.unlocked", "Familiar unlocked.");
         add("ars_nouveau.familiar.script", "Used for obtaining familiars. Obtained from the Ritual of Binding.");
         add("ars_nouveau.schools", "Schools: ");
+        add("ars_nouveau.tooltip.can_be_styled", "Can be Styled");
         add("entity.ars_nouveau.familiar_bookwyrm", "Bookwyrm Familiar");
         add("entity.ars_nouveau.familiar_starbuncle", "Starbuncle Familiar");
         add("entity.ars_nouveau.familiar_whirlisprig", "Whirlisprig Familiar");
@@ -1341,6 +1342,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.particle_config.helix", "Helix");
         add("ars_nouveau.particle_config.spiral", "Spiral");
         add("ars_nouveau.particle.property.color", "Color");
+        add("ars_nouveau.particle.property.transparency", "Transparency");
         add("ars_nouveau.particle.property.particle_type", "Particle");
         add("ars_nouveau.spell_styles", "Spell Styles");
         add("ars_nouveau.timeline.trail", "Trail");
@@ -1369,6 +1371,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.hue", "Hue");
         add("ars_nouveau.sat", "Saturation");
         add("ars_nouveau.lightness", "Lightness");
+        add("ars_nouveau.transparency", "Transparency");
         add("ars_nouveau.particle.end_rod", "End Rod");
         add("ars_nouveau.particle.glow_squid", "Glow Squid");
         add("ars_nouveau.particle.glow_ink", "Glow Ink");
@@ -1679,6 +1682,14 @@ public class LangDatagen extends LanguageProvider {
         add("painting.ars_nouveau.resting_drygmy.title", "Resting Drygmy");
         add("painting.ars_nouveau.resting_drygmy.author", "Gootastic");
         add("ars_nouveau.schematic.size", "Schematic Size: X: %s Y: %s Z: %s");
+        add("ars_nouveau.spell_book_gui.no_timelines", "Create a spell in this slot to edit its particles, color, sound, and texture.\nConfigurable glyphs will have a spell styles icon:");
+        add("ars_nouveau.rotating_turret_aims", "Turret now aims at %s");
+        add("ars_nouveau.book_offset", "Spellbook Y Offset: ");
+        add("ars_nouveau.click_to_add", "Click to favorite color");
+        add("ars_nouveau.right_click_to_remove", "Right-click to remove");
+        add("ars_nouveau.solid_mode", "Solid Color Mode");
+        add("ars_nouveau.gradient_mode", "Gradient Color Mode");
+        add("ars_nouveau.gradient_color_2", "Optional, right-click to remove.");
     }
 
     public void addCategory(String key, String value) {

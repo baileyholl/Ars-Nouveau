@@ -5,6 +5,7 @@ import com.hollingsworth.arsnouveau.api.documentation.entry.DocEntry;
 import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
 import com.hollingsworth.arsnouveau.client.ClientInfo;
 import com.hollingsworth.arsnouveau.client.gui.GuiUtils;
+import com.hollingsworth.arsnouveau.client.gui.NineSlicedImage;
 import com.hollingsworth.arsnouveau.client.gui.documentation.BaseDocScreen;
 import com.hollingsworth.arsnouveau.client.gui.documentation.IndexScreen;
 import com.hollingsworth.arsnouveau.client.gui.documentation.PageHolderScreen;
@@ -73,6 +74,10 @@ public class DocClientUtils {
 
     public static void blit(GuiGraphics graphics, DocAssets.BlitInfo info, int x, int y) {
         graphics.blit(info.location(), x, y, info.u(), info.v(), info.width(), info.height(), info.width(), info.height());
+    }
+
+    public static void blit(GuiGraphics graphics, NineSlicedImage image, int x, int y, int width, int height) {
+        image.draw(graphics, x, y, width, height);
     }
 
     public static ItemStack renderIngredientAtAngle(GuiGraphics graphics, int x, int y, int mouseX, int mouseY, float angle, Ingredient ingredient) {
@@ -149,7 +154,8 @@ public class DocClientUtils {
         }
     }
 
-    public static void drawParagraph(Component text, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
+    // TODO: breaking change rename back to drawParagaph and deprecate void methods
+    public static NuggetMultilLineLabel drawMultiLine(Component text, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
         PoseStack poseStack = guiGraphics.pose();
         poseStack.pushPose();
         poseStack.translate(x + 1, y, 0);
@@ -157,6 +163,11 @@ public class DocClientUtils {
         int lineHeight = 9;
         label.renderLeftAlignedNoShadow(guiGraphics, 0, 0, lineHeight, 0);
         poseStack.popPose();
+        return label;
+    }
+
+    public static void drawParagraph(Component text, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {
+        drawMultiLine(text, guiGraphics, x, y, width, mouseX, mouseY, partialTick);
     }
 
     public static void drawParagraph(NuggetMultilLineLabel label, GuiGraphics guiGraphics, int x, int y, int width, int mouseX, int mouseY, float partialTick) {

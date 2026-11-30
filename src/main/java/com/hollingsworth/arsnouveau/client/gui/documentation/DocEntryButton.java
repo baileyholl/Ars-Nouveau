@@ -83,7 +83,7 @@ public class DocEntryButton extends SelectableButton implements NestedWidgets {
         int xOffset = 14;
         if (renderStack.isEmpty() && icon == null) {
             xOffset = 2;
-            DocClientUtils.blit(graphics, DocAssets.CHAPTER_BUTTON_NO_ITEM, x, y);
+            DocClientUtils.blit(graphics, isSelected ? DocAssets.CHAPTER_BUTTON_NO_ITEM_SELECTED : DocAssets.CHAPTER_BUTTON_NO_ITEM, x, y);
         } else {
             super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
         }

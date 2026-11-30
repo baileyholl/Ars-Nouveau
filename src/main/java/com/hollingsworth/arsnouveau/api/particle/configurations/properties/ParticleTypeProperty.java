@@ -94,7 +94,8 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
     }
 
     public SoundProperty getSound() {
-        return subProperties.getOrCreate(ParticlePropertyRegistry.SOUND_PROPERTY.get(), () -> new SoundProperty(new ConfiguredSpellSound(SoundRegistry.POINTED_DRIPSTONE_WATER)));
+        SoundProperty sound = subProperties.get(ParticlePropertyRegistry.SOUND_PROPERTY.get());
+        return sound != null ? sound : new SoundProperty(new ConfiguredSpellSound(SoundRegistry.POINTED_DRIPSTONE_WATER));
     }
 
     @Override
@@ -114,6 +115,9 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
             DocEntryButton button = new DocEntryButton(0, 0, ItemStack.EMPTY, getTypeName(key), (b) -> {
                 selectedData = particleType.getValue();
                 type = key;
+                for (DocEntryButton other : buttons) {
+                    other.isSelected = other == b;
+                }
                 onDependenciesChanged.run();
             }).setFavoritable(() -> DocPlayerData.favoriteParticles.contains(key), (b) -> {
                 if (DocPlayerData.favoriteParticles.contains(key)) {
@@ -122,6 +126,7 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
                     DocPlayerData.favoriteParticles.add(key);
                 }
             });
+            button.isSelected = key == type;
             buttons.add(button);
         }
 
@@ -181,6 +186,7 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
         return Objects.hash(getType(), type, subProperties);
     }
 
+    // TODO: breaking remove useLegacyRGB
     public record ParticleData(ParticleType<? extends PropertyParticleOptions> type, boolean acceptsColor,
                                boolean useLegacyRGB, boolean supportsSound) {
 
@@ -201,7 +207,6 @@ public class ParticleTypeProperty extends BaseProperty<ParticleTypeProperty> {
             PropMap subPropMap = forProp.subProperties;
             if (acceptsColor) {
                 ColorProperty colorProperty = subPropMap.createIfMissing(new ColorProperty(ParticleColor.defaultParticleColor(), true));
-                colorProperty.isLegacyRGB = useLegacyRGB;
                 properties.add(colorProperty);
             }
             if (supportsSound) {

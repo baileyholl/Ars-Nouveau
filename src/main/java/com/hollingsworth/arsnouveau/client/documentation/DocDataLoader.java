@@ -1,12 +1,12 @@
 package com.hollingsworth.arsnouveau.client.documentation;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.google.gson.*;
 import com.hollingsworth.arsnouveau.api.documentation.DocPlayerData;
 import com.hollingsworth.arsnouveau.api.registry.DocumentationRegistry;
 import com.hollingsworth.arsnouveau.api.registry.SpellSoundRegistry;
 import com.hollingsworth.arsnouveau.api.sound.SpellSound;
+import com.hollingsworth.arsnouveau.client.particle.ParticleColor;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +39,17 @@ public class DocDataLoader {
             JsonArray particlesArray = new JsonArray();
             DocPlayerData.favoriteParticles.forEach(e -> particlesArray.add(BuiltInRegistries.PARTICLE_TYPE.getKeyOrNull(e).toString()));
             element.add("particles", particlesArray);
+
+            JsonArray colorsArray = new JsonArray();
+            DocPlayerData.favoriteColors.forEach(e -> {
+                if (e == null) {
+                    colorsArray.add(JsonNull.INSTANCE);
+                } else {
+                    colorsArray.add(ParticleColor.CODEC.codec().encodeStart(JsonOps.INSTANCE, e).getOrThrow());
+                }
+            });
+            element.add("colors", colorsArray);
+
             if (!Files.exists(DOC_DATA_PATH)) {
                 Files.createFile(DOC_DATA_PATH);
             }
@@ -52,6 +63,10 @@ public class DocDataLoader {
         List<ResourceLocation> bookmarks = new ArrayList<>();
         List<SpellSound> sounds = new ArrayList<>();
         List<ParticleType<?>> particles = new ArrayList<>();
+        List<ParticleColor> favoriteColors = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            favoriteColors.add(null);
+        }
         try {
             Files.createDirectories(Path.of(DATA_FOLDER));
             String content = Files.readString(Path.of(DATA_FOLDER + "doc_data.json"), StandardCharsets.UTF_8);
@@ -84,11 +99,27 @@ public class DocDataLoader {
                     }
                 });
             }
+
+            if (element.has("colors")) {
+                int index = 0;
+                for (JsonElement colorElement : element.getAsJsonArray("colors")) {
+                    if (colorElement.isJsonNull()) {
+                        favoriteColors.set(index, null);
+                    } else {
+                        ParticleColor color = ParticleColor.CODEC.codec().decode(JsonOps.INSTANCE, colorElement).getOrThrow().getFirst();
+                        if (color != null) {
+                            favoriteColors.set(index, color);
+                        }
+                    }
+                    index++;
+                }
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
         DocPlayerData.bookmarks = bookmarks;
         DocPlayerData.favoriteSounds = sounds;
         DocPlayerData.favoriteParticles = particles;
+        DocPlayerData.favoriteColors = favoriteColors;
     }
 }

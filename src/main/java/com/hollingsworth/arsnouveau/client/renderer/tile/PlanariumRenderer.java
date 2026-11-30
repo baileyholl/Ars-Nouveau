@@ -368,7 +368,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         StructureRenderData data = PlanariumRenderer.structureRenderData.get(tile.key);
         //Start drawing the Render and cache it, used for both Building and Copy/Paste
         if (shouldUpdateRender(data, tile)) {
-            clearByteBuffers(data);
+            data.close();
             data = new StructureRenderData(tile.getTemplate(), tile.lastUpdated);
             PlanariumRenderer.structureRenderData.put(tile.key, data);
             generateRender(data, player.level(), renderPos, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
@@ -378,21 +378,6 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
 
     public static boolean shouldUpdateRender(StructureRenderData data, PlanariumRenderingTile planariumTile) {
         return data.lastUpdatedAt < planariumTile.lastUpdated;
-    }
-
-    public static void clearByteBuffers(StructureRenderData data) {
-        for (Map.Entry<RenderType, ByteBufferBuilder> entry : data.builders.entrySet()) {
-            entry.getValue().clear();
-            entry.getValue().close();
-        }
-        data.bufferBuilders.clear();
-        data.sortStates.clear();
-        for (var mesh : data.meshDatas.values()) {
-            if (mesh != null) {
-                mesh.close();
-            }
-        }
-        data.meshDatas.clear();
     }
 
 
@@ -575,7 +560,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         );
     }
 
-    public static class StructureRenderData {
+    public static class StructureRenderData implements AutoCloseable {
         public ArrayList<CulledStatePos> statePosCache;
         public Map<RenderType, MeshData.SortState> sortStates = new HashMap<>();
         public Map<RenderType, MeshData> meshDatas = new HashMap<>();
@@ -604,6 +589,24 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         //Get the buffer from the map, and ensure its building
         public ByteBufferBuilder getByteBuffer(RenderType renderType) {
             return builders.get(renderType);
+        }
+
+        @Override
+        public void close() {
+            for (MeshData mesh : meshDatas.values()) {
+                if (mesh != null) {
+                    mesh.close();
+                }
+            }
+            meshDatas.clear();
+            sortStates.clear();
+            bufferBuilders.clear();
+            for (ByteBufferBuilder builder : builders.values()) {
+                builder.close();
+            }
+            for (VertexBuffer vertexBuffer : vertexBuffers.values()) {
+                vertexBuffer.close();
+            }
         }
     }
 }
