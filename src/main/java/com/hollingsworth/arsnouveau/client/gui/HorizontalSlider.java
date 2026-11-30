@@ -41,11 +41,19 @@ public class HorizontalSlider extends ExtendedSlider {
         this.knobAsset = knobAsset;
     }
 
+    private boolean skipUpdate;
+
     @Override
     protected void applyValue() {
-        if (this.onValueChange != null) {
+        if (!skipUpdate && this.onValueChange != null) {
             this.onValueChange.accept(this.value);
         }
+    }
+
+    public void setValueNoUpdate(double value) {
+        skipUpdate = true;
+        this.setValue(value);
+        skipUpdate = false;
     }
 
     @Override

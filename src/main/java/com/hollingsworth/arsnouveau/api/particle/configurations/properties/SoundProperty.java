@@ -61,6 +61,9 @@ public class SoundProperty extends BaseProperty<SoundProperty> {
         for (SpellSound spellSound : spellSounds) {
             DocEntryButton button = new DocEntryButton(0, 0, ItemStack.EMPTY, spellSound.getSoundName(), (b) -> {
                 this.sound = new ConfiguredSpellSound(spellSound, sound.getVolume(), sound.getPitch());
+                for (DocEntryButton other : buttons) {
+                    other.isSelected = other == b;
+                }
             }).setFavoritable(() -> DocPlayerData.favoriteSounds.contains(spellSound), (b) -> {
                 if (DocPlayerData.favoriteSounds.contains(spellSound)) {
                     DocPlayerData.favoriteSounds.remove(spellSound);
@@ -68,6 +71,7 @@ public class SoundProperty extends BaseProperty<SoundProperty> {
                     DocPlayerData.favoriteSounds.add(spellSound);
                 }
             });
+            button.isSelected = spellSound == sound.getSound();
             button.onClickFunction = ((xPos, yPos, buttonNum) -> {
                 if (button.active && button.visible && buttonNum == 1) {
                     playTestSound(new ConfiguredSpellSound(spellSound, sound.getVolume(), sound.getPitch()));

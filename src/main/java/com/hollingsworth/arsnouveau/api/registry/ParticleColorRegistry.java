@@ -17,6 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import javax.annotation.Nullable;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 // TODO: breaking change, remove old registry stuff in favor of the new deferred register system
@@ -74,7 +75,7 @@ public class ParticleColorRegistry {
 
             @Override
             public ParticleColor create(int r, int g, int b) {
-                return new GradientParticleColor(new ParticleColor(r, g, b), new ParticleColor(r, g, b), 20);
+                return new GradientParticleColor(new ParticleColor(r, g, b), Optional.of(new ParticleColor(r, g, b)), new ParticleColor(r, g, b), 20);
             }
         });
     }
