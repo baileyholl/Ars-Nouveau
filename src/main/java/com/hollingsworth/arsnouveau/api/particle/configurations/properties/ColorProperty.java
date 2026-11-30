@@ -94,8 +94,8 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                 int xOffset = x + 7;
                 int yOffset = y + 18;
 
-                DocClientUtils.blit(graphics, DocAssets.SPELL_STYLE_BUTTON, xOffset, yOffset, 70, 14);
-                int hueOffset = 35;
+                DocClientUtils.blit(graphics, DocAssets.SPELL_STYLE_BUTTON, xOffset, yOffset, 76, 14);
+                int hueOffset = 34;
                 DocClientUtils.drawParagraph(Component.translatable("ars_nouveau.hue"), graphics, x + 8, y + hueOffset, width, mouseX, mouseY, partialTicks);
                 DocClientUtils.drawParagraph(Component.translatable("ars_nouveau.sat"), graphics, x + 8, y + hueOffset + 20, width, mouseX, mouseY, partialTicks);
                 DocClientUtils.drawParagraph(Component.translatable("ars_nouveau.lightness"), graphics, x + 8, y + hueOffset + 40, width, mouseX, mouseY, partialTicks);
@@ -114,7 +114,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
 
                 int xOffset = 160;
                 int yOffset = 35;
-                int width = 70;
+                int width = 76;
                 int height = 14;
                 graphics.fill(xOffset + 2, yOffset + 3, xOffset - 2 + width, yOffset - 3 + height, color.getRGB());
                 graphics.fill(xOffset + 3, yOffset + 2, xOffset - 3 + width, yOffset - 2 + height, color.getRGB());
@@ -141,7 +141,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
 
             @Override
             public void addWidgets(List<AbstractWidget> widgets) {
-                int hueOffset = 45;
+                int hueOffset = 44;
                 int xOffset = x + 7;
                 hueSlider = new HueSlider(xOffset, y + hueOffset, false, () -> HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()), (val) -> {
                     applyColor(HSLColor.hsl(hueSlider.getValueInt(), saturation.getValue(), lightness.getValue()).toColor().toParticle());
@@ -185,7 +185,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
 
                 for (int i = 0; i < 12; i++) {
                     ParticleColor color = DocPlayerData.favoriteColors.size() > i ? DocPlayerData.favoriteColors.get(i) : null;
-                    var button = new FavoritedColorButton(xOffset + 69 + (i % 3) * perXOffset, yOffset + (i / 3) * perYOffset, i, color, (b) -> {
+                    var button = new FavoritedColorButton(xOffset + 68 + (i % 3) * perXOffset, yOffset + (i / 3) * perYOffset, i, color, (b) -> {
                         if (b instanceof FavoritedColorButton favoritedColorButton) {
                             if (favoritedColorButton.particleColor != null) {
                                 if (favoritedColorButton.particleColor instanceof GradientParticleColor gradientParticleColor) {
@@ -241,7 +241,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                     }
                 });
 
-                solidButton = new FramedImageButton(x + 78, y + 18, DocAssets.SPELLSTYLE_SOLID_MODE, 14, 14, (b) -> {
+                solidButton = new FramedImageButton(x + 84, y + 18, DocAssets.SPELLSTYLE_SOLID_MODE, 14, 14, (b) -> {
                     gradientMode = false;
                     if (particleColor instanceof GradientParticleColor gradientParticleColor) {
                         particleColor = gradientParticleColor.color1;
@@ -254,7 +254,7 @@ public class ColorProperty extends BaseProperty<ColorProperty> {
                 solidButton.withTooltip(Component.translatable("ars_nouveau.solid_mode"));
                 widgets.add(solidButton);
 
-                gradientButton = new FramedImageButton(x + 93, y + 18, DocAssets.SPELLSTYLE_GRADIENT_MODE, 14, 14, (b) -> {
+                gradientButton = new FramedImageButton(x + 99, y + 18, DocAssets.SPELLSTYLE_GRADIENT_MODE, 14, 14, (b) -> {
                     if (gradientMode) {
                         return;
                     }
