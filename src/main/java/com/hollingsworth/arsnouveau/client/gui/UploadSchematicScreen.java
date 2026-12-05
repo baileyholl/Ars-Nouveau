@@ -6,6 +6,7 @@ import com.hollingsworth.arsnouveau.client.gui.book.BaseBook;
 import com.hollingsworth.arsnouveau.client.gui.buttons.FramedImageButton;
 import com.hollingsworth.arsnouveau.client.gui.buttons.GimbalButton;
 import com.hollingsworth.nuggets.client.gui.BaseScreen;
+import com.hollingsworth.nuggets.client.gui.GuiHelpers;
 import com.hollingsworth.nuggets.client.gui.ScenePreview;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Vec3i;
@@ -41,7 +42,7 @@ public class UploadSchematicScreen extends BaseScreen {
         if (scenePreview != null) {
             scenePreview.close();
         }
-        scenePreview = new ScenePreview(screenLeft + 46, screenTop + 62, 100, 100, structureTemplate);
+        scenePreview = new ScenePreview(screenLeft + 46, screenTop + 75, 100, 100, structureTemplate);
         scenePreview.setYaw(225);
         scenePreview.setPitch(30);
         addRenderableWidget(scenePreview);
@@ -86,6 +87,6 @@ public class UploadSchematicScreen extends BaseScreen {
         DocClientUtils.blit(graphics, DocAssets.DC_GIMBAL_CARDINAL, screenLeft + 149, screenTop + 54);
         yOffset += DocAssets.DC_BORDER_PREVIEW.height() + 2;
         Vec3i size = structureTemplate.getSize();
-        graphics.drawString(font, size.getX() + " x " + size.getY() + " x " + size.getZ(), screenLeft + 72, screenTop + yOffset, BaseBook.FONT_COLOR, false);
+        GuiHelpers.drawCenteredStringNoShadow(font, graphics, Component.literal(size.getX() + " x " + size.getY() + " x " + size.getZ()), screenLeft + 95, screenTop + yOffset, BaseBook.FONT_COLOR);
     }
 }
