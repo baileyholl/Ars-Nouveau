@@ -19,6 +19,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.phys.Vec2;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,13 @@ public class ANCodecs {
             Vec2::new
     );
 
+    public static StreamCodec<RegistryFriendlyByteBuf, Path> PATH_STREAM = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8,
+            Path::toString,
+            Path::of
+    );
+
+
     public static final Codec<it.unimi.dsi.fastutil.Pair<BlockPos, Optional<Direction>>> BLOCKPOS_DIRECTION_PAIR_CODEC = RecordCodecBuilder.create(instance -> instance.group(
             BlockPos.CODEC.fieldOf("pos").forGetter(it.unimi.dsi.fastutil.Pair::first),
             Direction.CODEC.optionalFieldOf("face").forGetter(it.unimi.dsi.fastutil.Pair::second)
@@ -51,6 +59,8 @@ public class ANCodecs {
             ByteBufCodecs.optional(Direction.STREAM_CODEC), it.unimi.dsi.fastutil.Pair::second,
             Pair::of
     );
+
+
 
     public static <T extends Enum<T>> Codec<T> createEnumCodec(Class<T> enumClass) {
         return Codec.STRING.flatXmap(

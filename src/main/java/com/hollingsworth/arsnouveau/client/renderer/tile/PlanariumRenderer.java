@@ -8,6 +8,7 @@ import com.hollingsworth.arsnouveau.common.block.tile.MirrorWeaveTile;
 import com.hollingsworth.arsnouveau.common.block.tile.PlanariumRenderingTile;
 import com.hollingsworth.arsnouveau.common.block.tile.PlanariumTile;
 import com.hollingsworth.arsnouveau.common.mixin.structure.StructureTemplateAccessor;
+import com.hollingsworth.nuggets.client.area_capture.StructureRenderData;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.CrashReport;
@@ -85,13 +86,13 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
             dispatcher.prepare(originalLevel, Minecraft.getInstance().getBlockEntityRenderDispatcher().camera, Minecraft.getInstance().hitResult);
 
 
+            float yOffset = renderYOffset(blockEntity);
             for (BlockEntity fakeTile : renderData.fakeRenderingWorld.blockEntityMap.values()) {
                 BlockPos pos = fakeTile.getBlockPos();
                 poseStack.pushPose();
-                poseStack.translate(offset, offset, offset);
-
+                poseStack.translate(offset, yOffset + offset, offset);
                 poseStack.scale(scale, scale, scale);
-                poseStack.translate(pos.getX(), 26 + pos.getY(), pos.getZ());
+                poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
                 BlockEntityRenderer renderer = dispatcher.getRenderer(fakeTile);
                 if (fakeTile instanceof PlanariumTile planariumTile) {
                     planariumTile.key = null;
@@ -108,6 +109,10 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
                 poseStack.popPose();
             }
         }
+    }
+
+    public float renderYOffset(PlanariumRenderingTile tile) {
+        return 26 * scale;
     }
 
     public static void updateCulling(CulledStatePos culledStatePos, PlanariumRenderingWorld fakeRenderingWorld) {
@@ -385,10 +390,6 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
      * This method creates a Map<RenderType, VertexBuffer> when given an ArrayList<StatePos> statePosCache - its used both here to draw in-game AND in the TemplateManagerGUI.java class
      */
     public static void generateRender(StructureRenderData data, Level level, BlockPos renderPos, Vec3 cameraPosition) {
-        float pad = 0.0025f;
-        float scale = (1.0f - 2.0f * pad) / (float) 32;
-        float offset = pad + ((1.0f - 2.0f * pad) - 32 * scale) * 0.5f;
-
         List<CulledStatePos> statePosCache = data.statePosCache;
         Map<RenderType, VertexBuffer> vertexBuffers = data.vertexBuffers;
         if (statePosCache == null || statePosCache.isEmpty()) return;
@@ -414,7 +415,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
             matrix.pushPose();
             matrix.translate(offset, offset, offset);
             matrix.scale(scale, scale, scale);
-            matrix.translate(pos.pos.getX(), pos.pos.getY() + 26, pos.pos.getZ());
+            matrix.translate(pos.pos.getX(), pos.pos.getY(), pos.pos.getZ());
             for (RenderType renderType : ibakedmodel.getRenderTypes(renderState, random, ModelData.EMPTY)) {
                 //Flowers render weirdly so we use a custom renderer to make them look better. Glass and Flowers are both cutouts, so we only want this for non-cube blocks
                 if (renderType.equals(RenderType.cutout()) && renderState.getShape(level, pos.pos.offset(renderPos)).equals(Shapes.block()))
@@ -490,6 +491,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         }
         Vec3 projectedView = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         BlockPos renderPos = tile.getBlockPos();
+        float yOffset = Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(tile) instanceof PlanariumRenderer<?> renderer ? renderer.renderYOffset(tile) : 0;
         //Sort every <X> Frames to prevent screendoor effect
         if (data.sortCounter > 20) {
             sortAll(data, renderPos);
@@ -503,7 +505,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         poseStack.mulPose(modelViewMatrix);
         poseStack.translate(
                 renderPos.getX() - projectedView.x(),
-                renderPos.getY() - projectedView.y(),
+                renderPos.getY() + yOffset - projectedView.y(),
                 renderPos.getZ() - projectedView.z()
         );
         //Draw the renders in the specified order
@@ -560,7 +562,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         );
     }
 
-    public static class StructureRenderData implements AutoCloseable {
+    public static class StructureRenderData  extends com.hollingsworth.nuggets.client.area_capture.StructureRenderData implements AutoCloseable {
         public ArrayList<CulledStatePos> statePosCache;
         public Map<RenderType, MeshData.SortState> sortStates = new HashMap<>();
         public Map<RenderType, MeshData> meshDatas = new HashMap<>();
@@ -572,6 +574,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
         public long lastUpdatedAt;
 
         public StructureRenderData(StructureTemplate structureTemplate, long lastUpdatedAt) {
+            super(structureTemplate);
             var accessor = (StructureTemplateAccessor) structureTemplate;
             var palettes = accessor.getPalettes();
             if (palettes.isEmpty()) {

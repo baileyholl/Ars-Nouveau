@@ -154,6 +154,21 @@ public class DocAssets {
     public static final BlitInfo STORAGE_TAB = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2.png"), 18, 13);
     public static final BlitInfo STORAGE_TAB_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2_selected.png"), 18, 13);
     public static final BlitInfo SPELL_STYLE_TOOLTIP_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/doc_icon_spellstyle.png"), 14, 10);
+    public static final BlitInfo DC_BUTTON = BlitInfo.gui("dc_button.png", 10, 10);
+    public static final BlitInfo DC_GRAPHIC_LIST = BlitInfo.gui("dc_graphic_list.png", 157, 195);
+    public static final BlitInfo DC_GRAPHIC_LIST2 = BlitInfo.gui("dc_graphic_list2.png", 157, 195);
+    public static final BlitInfo DC_ICON_BACK = BlitInfo.gui("dc_icon_back.png", 10, 10);
+    public static final BlitInfo DC_ICON_BLOCKPRINTS = BlitInfo.gui("dc_icon_blockprints.png", 10, 10);
+    public static final BlitInfo DC_ICON_CONFIRM = BlitInfo.gui("dc_icon_confirm.png", 10, 10);
+    public static final BlitInfo DC_ICON_CREATE = BlitInfo.gui("dc_icon_create.png", 10, 10);
+    public static final BlitInfo DC_ICON_FAVORITE_SET = BlitInfo.gui("dc_icon_favorite_set.png", 7, 6);
+    public static final BlitInfo DC_ICON_FAVORITE_UNSET = BlitInfo.gui("dc_icon_favorite_unset.png", 7, 6);
+    public static final BlitInfo DC_ICON_FOLDER = BlitInfo.gui("dc_icon_folder.png", 10, 10);
+    public static final BlitInfo DC_ICON_LIST_BLOCK = BlitInfo.gui("dc_icon_list_block.png", 10, 10);
+    public static final BlitInfo DC_ICON_LIST_SCHEMATIC = BlitInfo.gui("dc_icon_list_schematic.png", 10, 10);
+    public static final BlitInfo DC_ICON_LOCAL = BlitInfo.gui("dc_icon_local.png", 7, 6);
+    public static final BlitInfo DC_ICON_SERVER = BlitInfo.gui("dc_icon_server.png", 9, 6);
+    public static final BlitInfo DC_ICON_SERVER_HOVER = BlitInfo.gui("dc_icon_server_hover.png", 9, 6);
 
     public record BlitInfo(ResourceLocation location, int u, int v, int width, int height) {
         public BlitInfo(ResourceLocation location, int width, int height) {

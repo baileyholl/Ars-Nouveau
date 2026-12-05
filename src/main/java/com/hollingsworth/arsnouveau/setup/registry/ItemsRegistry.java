@@ -250,6 +250,7 @@ public class ItemsRegistry {
     public static final ItemRegistryWrapper<HangingSignItem> ARCHWOOD_HANGING_SIGN = register(LibBlockNames.ARCHWOOD_HANGING_SIGN, () -> new HangingSignItem(BlockRegistry.ARCHWOOD_HANGING_SIGN.get(), BlockRegistry.ARCHWOOD_HANGING_WALL_SIGN.get(), defaultItemProperties().stacksTo(16)));
     public static final ItemRegistryWrapper<ArchwoodBoatItem> ARCHWOOD_BOAT = register(LibItemNames.ARCHWOOD_BOAT, () -> new ArchwoodBoatItem(defaultItemProperties().stacksTo(1)));
     public static final ItemRegistryWrapper<SchematicItem> SCHEMATIC = register(LibItemNames.SCHEMATIC, SchematicItem::new);
+    public static final ItemRegistryWrapper<DrawingCase> DRAWING_CASE = register(LibItemNames.DRAWING_CASE, DrawingCase::new);
 
     public static <T extends Item> ItemRegistryWrapper<T> register(String name, Supplier<T> item) {
         return new ItemRegistryWrapper<>(ITEMS.register(name, item));

@@ -84,6 +84,7 @@ public class Networking {
         reg.playToClient(PacketUpdateDimTile.TYPE, PacketUpdateDimTile.CODEC, Networking::handle);
         reg.playToServer(PacketClientRequestDim.TYPE, PacketClientRequestDim.CODEC, Networking::handle);
         reg.playToServer(PacketCaptureSchematic.TYPE, PacketCaptureSchematic.CODEC, Networking::handle);
+        reg.playToClient(PacketGetSchematicList.TYPE, PacketGetSchematicList.CODEC, Networking::handle);
     }
 
     public static <T extends AbstractPacket> void handle(T message, IPayloadContext ctx) {
