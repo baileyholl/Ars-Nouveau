@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.client.gui;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.client.gui.book.BaseBook;
+import com.hollingsworth.arsnouveau.client.gui.buttons.GuiImageButton;
 import com.hollingsworth.nuggets.client.gui.BaseScreen;
 import com.hollingsworth.nuggets.client.gui.ScenePreview;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,6 +30,12 @@ public class UploadSchematicScreen extends BaseScreen {
     @Override
     public void init() {
         super.init();
+        addRenderableWidget(new GuiImageButton(screenLeft + 150, screenTop + 7, DocAssets.DC_ICON_CONFIRM, (b) ->{
+            
+        }));
+        addRenderableWidget(new GuiImageButton(screenLeft + 160, screenTop + 7, DocAssets.DC_ICON_LIST_BLOCK, (b) ->{
+
+        }));
         if (scenePreview != null) {
             scenePreview.close();
         }
@@ -44,6 +51,17 @@ public class UploadSchematicScreen extends BaseScreen {
         }
         nameField.setResponder(val -> nameField.setSuggestion(val.isEmpty() ? Component.translatable("ars_nouveau.schematic_gui.type_here").getString() : ""));
         addRenderableWidget(nameField);
+        int gimbalX = screenLeft + 149;
+        int gimbalY = screenTop + 54;
+        addRenderableWidget(new GuiImageButton(gimbalX + 3, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHWEST_FADED, b -> setView(135)).withHoverImage(DocAssets.DC_GIMBAL_NORTHWEST_HIGHLIGHTED));
+        addRenderableWidget(new GuiImageButton(gimbalX + 9, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHEAST_FADED, b -> setView(225)).withHoverImage(DocAssets.DC_GIMBAL_NORTHEAST_HIGHLIGHTED));
+        addRenderableWidget(new GuiImageButton(gimbalX + 3, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHWEST_FADED, b -> setView(45)).withHoverImage(DocAssets.DC_GIMBAL_SOUTHWEST_HIGHLIGHTED));
+        addRenderableWidget(new GuiImageButton(gimbalX + 9, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHEAST_FADED, b -> setView(315)).withHoverImage(DocAssets.DC_GIMBAL_SOUTHEAST_HIGHLIGHTED));
+    }
+
+    private void setView(int yaw) {
+        scenePreview.setYaw(yaw);
+        scenePreview.setPitch(30);
     }
 
     @Override
@@ -63,6 +81,7 @@ public class UploadSchematicScreen extends BaseScreen {
         super.render(graphics, mouseX, mouseY, partialTicks);
         int yOffset = 50;
         DocClientUtils.blit(graphics, DocAssets.DC_BORDER_PREVIEW, screenLeft + 20, screenTop + yOffset);
+        DocClientUtils.blit(graphics, DocAssets.DC_GIMBAL_CARDINAL, screenLeft + 149, screenTop + 54);
         yOffset += DocAssets.DC_BORDER_PREVIEW.height() + 2;
         Vec3i size = structureTemplate.getSize();
         graphics.drawString(font, size.getX() + " x " + size.getY() + " x " + size.getZ(), screenLeft + 72, screenTop + yOffset, BaseBook.FONT_COLOR, false);
