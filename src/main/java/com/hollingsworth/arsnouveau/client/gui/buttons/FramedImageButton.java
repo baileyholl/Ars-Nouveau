@@ -22,9 +22,15 @@ public class FramedImageButton extends NuggetImageButton {
         yOffset = (height - blitInfo.height()) / 2;
     }
 
+    public FramedImageButton withFrame(NineSlicedImage frame, NineSlicedImage selectedFrame) {
+        this.frame = frame;
+        this.selectedFrame = selectedFrame;
+        return this;
+    }
+
     @Override
     protected void renderWidget(GuiGraphics graphics, int pMouseX, int pMouseY, float pPartialTick) {
-        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
         DocClientUtils.blit(graphics, selected ? selectedFrame : frame, x, y, width, height);
+        super.renderWidget(graphics, pMouseX, pMouseY, pPartialTick);
     }
 }

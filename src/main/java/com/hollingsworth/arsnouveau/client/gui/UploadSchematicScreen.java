@@ -3,7 +3,8 @@ package com.hollingsworth.arsnouveau.client.gui;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.documentation.DocClientUtils;
 import com.hollingsworth.arsnouveau.client.gui.book.BaseBook;
-import com.hollingsworth.arsnouveau.client.gui.buttons.GuiImageButton;
+import com.hollingsworth.arsnouveau.client.gui.buttons.FramedImageButton;
+import com.hollingsworth.arsnouveau.client.gui.buttons.GimbalButton;
 import com.hollingsworth.nuggets.client.gui.BaseScreen;
 import com.hollingsworth.nuggets.client.gui.ScenePreview;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,6 +12,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
 
 public class UploadSchematicScreen extends BaseScreen {
     BoundingBox bounds;
@@ -30,12 +32,12 @@ public class UploadSchematicScreen extends BaseScreen {
     @Override
     public void init() {
         super.init();
-        addRenderableWidget(new GuiImageButton(screenLeft + 150, screenTop + 7, DocAssets.DC_ICON_CONFIRM, (b) ->{
-            
-        }));
-        addRenderableWidget(new GuiImageButton(screenLeft + 160, screenTop + 7, DocAssets.DC_ICON_LIST_BLOCK, (b) ->{
+        addRenderableWidget(new FramedImageButton(screenLeft + 150, screenTop + 7, DocAssets.DC_ICON_CONFIRM, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
 
-        }));
+        }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
+        addRenderableWidget(new FramedImageButton(screenLeft + 162, screenTop + 7, DocAssets.DC_ICON_LIST_BLOCK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+
+        }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
         if (scenePreview != null) {
             scenePreview.close();
         }
@@ -53,10 +55,10 @@ public class UploadSchematicScreen extends BaseScreen {
         addRenderableWidget(nameField);
         int gimbalX = screenLeft + 149;
         int gimbalY = screenTop + 54;
-        addRenderableWidget(new GuiImageButton(gimbalX + 3, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHWEST_FADED, b -> setView(135)).withHoverImage(DocAssets.DC_GIMBAL_NORTHWEST_HIGHLIGHTED));
-        addRenderableWidget(new GuiImageButton(gimbalX + 9, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHEAST_FADED, b -> setView(225)).withHoverImage(DocAssets.DC_GIMBAL_NORTHEAST_HIGHLIGHTED));
-        addRenderableWidget(new GuiImageButton(gimbalX + 3, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHWEST_FADED, b -> setView(45)).withHoverImage(DocAssets.DC_GIMBAL_SOUTHWEST_HIGHLIGHTED));
-        addRenderableWidget(new GuiImageButton(gimbalX + 9, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHEAST_FADED, b -> setView(315)).withHoverImage(DocAssets.DC_GIMBAL_SOUTHEAST_HIGHLIGHTED));
+        addRenderableWidget(new GimbalButton(gimbalX + 3, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHWEST, b -> setView(135)));
+        addRenderableWidget(new GimbalButton(gimbalX + 9, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHEAST, b -> setView(225)));
+        addRenderableWidget(new GimbalButton(gimbalX + 3, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHWEST, b -> setView(45)));
+        addRenderableWidget(new GimbalButton(gimbalX + 9, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHEAST, b -> setView(315)));
     }
 
     private void setView(int yaw) {
