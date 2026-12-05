@@ -1,28 +1,14 @@
 package com.hollingsworth.arsnouveau.client.gui;
 
-import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
-import com.hollingsworth.arsnouveau.client.gui.book.BaseBook;
-import com.hollingsworth.arsnouveau.client.gui.buttons.SaveButton;
-import com.hollingsworth.arsnouveau.client.gui.structure.GuidebookLevel;
-import com.hollingsworth.arsnouveau.common.network.Networking;
-import com.hollingsworth.arsnouveau.common.network.PacketCaptureSchematic;
+import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
+import com.hollingsworth.nuggets.client.gui.BaseScreen;
 import com.hollingsworth.nuggets.client.gui.ScenePreview;
-import com.hollingsworth.nuggets.common.util.WorldHelpers;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
-import java.util.UUID;
-
-public class UploadSchematicScreen extends BaseBook {
+public class UploadSchematicScreen extends BaseScreen {
     BoundingBox bounds;
 
     StructureTemplate structureTemplate;
@@ -30,6 +16,7 @@ public class UploadSchematicScreen extends BaseBook {
     ScenePreview scenePreview;
 
     public UploadSchematicScreen(StructureTemplate template, BoundingBox bounds) {
+        super(Component.empty(), DocAssets.DC_BACKGROUND.width(), DocAssets.DC_BACKGROUND.height(), DocAssets.DC_BACKGROUND.location());
         this.bounds = bounds;
         this.structureTemplate = template;
     }
@@ -40,7 +27,7 @@ public class UploadSchematicScreen extends BaseBook {
         if (scenePreview != null) {
             scenePreview.close();
         }
-        scenePreview = new ScenePreview(bookLeft + 46, bookTop + 62, 100, 100, structureTemplate);
+        scenePreview = new ScenePreview(screenLeft + 46, screenRight + 62, 100, 100, structureTemplate);
         scenePreview.setYaw(225);
         scenePreview.setPitch(30);
         addRenderableWidget(scenePreview);

@@ -458,6 +458,7 @@
   "ars_nouveau.camera.not_loaded": "The block has been removed or is not chunk loaded.",
   "ars_nouveau.cauldron.num_bounded": "%s bounded inventories",
   "ars_nouveau.chimera.rage": "The chimera begins raging.",
+  "ars_nouveau.choose_structure": "Choose a Structure",
   "ars_nouveau.click_to_add": "Click to favorite color",
   "ars_nouveau.codex_no_use": "This codex would not teach you anything new.",
   "ars_nouveau.codex_not_enough_exp": "Not enough levels to record glyphs. %s levels needed.",

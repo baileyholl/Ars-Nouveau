@@ -154,6 +154,8 @@ public class DocAssets {
     public static final BlitInfo STORAGE_TAB = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2.png"), 18, 13);
     public static final BlitInfo STORAGE_TAB_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2_selected.png"), 18, 13);
     public static final BlitInfo SPELL_STYLE_TOOLTIP_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/doc_icon_spellstyle.png"), 14, 10);
+    public static final BlitInfo DC_BACKGROUND = BlitInfo.gui("dc_background.png", 216, 254);
+    public static final BlitInfo DC_BORDER_PREVIEW = BlitInfo.gui("dc_border_preview.png", 150, 150);
     public static final BlitInfo DC_BUTTON = BlitInfo.gui("dc_button.png", 10, 10);
     public static final BlitInfo DC_GRAPHIC_LIST = BlitInfo.gui("dc_graphic_list.png", 157, 195);
     public static final BlitInfo DC_GRAPHIC_LIST2 = BlitInfo.gui("dc_graphic_list2.png", 157, 195);
