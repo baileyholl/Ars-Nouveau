@@ -318,6 +318,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.spell_book.craft", "Press %s to quick craft");
         add("ars_nouveau.spell_book_gui.spell_name", "Spell Name");
         add("ars_nouveau.spell_book_gui.search", "Search");
+        add("ars_nouveau.schematic_gui.type_here", "Type here..");
         add("ars_nouveau.spell_book_gui.form", "Form");
         add("ars_nouveau.spell_book_gui.effect", "Effect");
         add("ars_nouveau.spell_book_gui.augment", "Augment");
