@@ -89,8 +89,11 @@ public class SchematicManager {
     }
 
     public static StructureTemplate loadSchematic(Level level, SchematicData data) {
+        return loadStructure(level, getPath(level, data.owner(), data.uuid()));
+    }
+
+    public static StructureTemplate loadStructure(Level level, Path path) {
         StructureTemplate template = new StructureTemplate();
-        Path path = getPath(level, data.owner(), data.uuid());
         if (Files.exists(path)) {
             try {
                 byte[] header;

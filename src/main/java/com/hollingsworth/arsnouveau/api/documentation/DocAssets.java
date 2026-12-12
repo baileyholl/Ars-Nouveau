@@ -154,7 +154,7 @@ public class DocAssets {
     public static final BlitInfo STORAGE_TAB = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2.png"), 18, 13);
     public static final BlitInfo STORAGE_TAB_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2_selected.png"), 18, 13);
     public static final BlitInfo SPELL_STYLE_TOOLTIP_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/doc_icon_spellstyle.png"), 14, 10);
-    public static final BlitInfo DC_BACKGROUND = BlitInfo.gui("dc_background.png", 216, 254);
+    public static final BlitInfo DC_BACKGROUND = BlitInfo.gui("dc_background.png", 216, 228);
     public static final BlitInfo DC_BORDER_PREVIEW = BlitInfo.gui("dc_border_preview.png", 150, 150);
     public static final BlitInfo DC_BUTTON = BlitInfo.gui("dc_button.png", 10, 10);
     public static final NineSlicedImage DC_BUTTON_FRAME = new NineSlicedImage(DocAssets.DC_BUTTON, 2, 2);
@@ -163,20 +163,28 @@ public class DocAssets {
     public static final BlitInfo DC_GIMBAL_NORTHEAST = BlitInfo.gui("dc_gimbal_northeast.png", 5, 5);
     public static final BlitInfo DC_GIMBAL_SOUTHWEST = BlitInfo.gui("dc_gimbal_southwest.png", 5, 5);
     public static final BlitInfo DC_GIMBAL_SOUTHEAST = BlitInfo.gui("dc_gimbal_southeast.png", 5, 5);
-    public static final BlitInfo DC_GRAPHIC_LIST = BlitInfo.gui("dc_graphic_list.png", 157, 195);
-    public static final BlitInfo DC_GRAPHIC_LIST2 = BlitInfo.gui("dc_graphic_list2.png", 157, 195);
+    public static final BlitInfo DC_GRAPHIC_LIST = BlitInfo.gui("dc_graphic_list.png", 157, 171);
+    public static final BlitInfo DC_GRAPHIC_LIST2 = BlitInfo.gui("dc_graphic_list2.png", 157, 171);
     public static final BlitInfo DC_ICON_BACK = BlitInfo.gui("dc_icon_back.png", 10, 10);
     public static final BlitInfo DC_ICON_BLOCKPRINTS = BlitInfo.gui("dc_icon_blockprints.png", 10, 10);
+    public static final BlitInfo DC_ICON_CANCEL = BlitInfo.gui("dc_icon_cancel.png", 12, 12);
     public static final BlitInfo DC_ICON_CONFIRM = BlitInfo.gui("dc_icon_confirm.png", 10, 10);
     public static final BlitInfo DC_ICON_CREATE = BlitInfo.gui("dc_icon_create.png", 10, 10);
     public static final BlitInfo DC_ICON_FAVORITE_SET = BlitInfo.gui("dc_icon_favorite_set.png", 7, 6);
     public static final BlitInfo DC_ICON_FAVORITE_UNSET = BlitInfo.gui("dc_icon_favorite_unset.png", 7, 6);
     public static final BlitInfo DC_ICON_FOLDER = BlitInfo.gui("dc_icon_folder.png", 10, 10);
+    public static final BlitInfo DC_ICON_HORIZONTAL = BlitInfo.gui("dc_icon_horizontal.png", 12, 12);
     public static final BlitInfo DC_ICON_LIST_BLOCK = BlitInfo.gui("dc_icon_list_block.png", 10, 10);
     public static final BlitInfo DC_ICON_LIST_SCHEMATIC = BlitInfo.gui("dc_icon_list_schematic.png", 10, 10);
     public static final BlitInfo DC_ICON_LOCAL = BlitInfo.gui("dc_icon_local.png", 7, 6);
+    public static final BlitInfo DC_ICON_MIRROR = BlitInfo.gui("dc_icon_mirror.png", 12, 12);
+    public static final BlitInfo DC_ICON_PRINT = BlitInfo.gui("dc_icon_print.png", 10, 10);
+    public static final BlitInfo DC_ICON_ROTATE = BlitInfo.gui("dc_icon_rotate.png", 12, 12);
     public static final BlitInfo DC_ICON_SERVER = BlitInfo.gui("dc_icon_server.png", 9, 6);
     public static final BlitInfo DC_ICON_SERVER_HOVER = BlitInfo.gui("dc_icon_server_hover.png", 9, 6);
+    public static final BlitInfo DC_ICON_VERTICAL = BlitInfo.gui("dc_icon_vertical.png", 12, 12);
+    public static final BlitInfo DC_VISUALIZER_TRAY = BlitInfo.gui("dc_visualizer_tray_9slice.png", 16, 16);
+    public static final NineSlicedImage DC_VISUALIZER_TRAY_FRAME = new NineSlicedImage(DocAssets.DC_VISUALIZER_TRAY, 4, 4);
 
     public record BlitInfo(ResourceLocation location, int u, int v, int width, int height) {
         public BlitInfo(ResourceLocation location, int width, int height) {

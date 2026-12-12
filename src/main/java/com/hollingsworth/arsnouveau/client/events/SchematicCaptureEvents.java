@@ -1,7 +1,7 @@
 package com.hollingsworth.arsnouveau.client.events;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
-import com.hollingsworth.arsnouveau.client.gui.UploadSchematicScreen;
+import com.hollingsworth.arsnouveau.client.gui.drawing_case.UploadSchematicScreen;
 import com.hollingsworth.arsnouveau.client.registry.ModKeyBindings;
 import com.hollingsworth.arsnouveau.client.renderer.tile.PlanariumRenderer;
 import com.hollingsworth.arsnouveau.common.items.SchematicItem;
@@ -36,7 +36,7 @@ public class SchematicCaptureEvents {
                     return;
                 }
                 var structure = WorldHelpers.getStructure(Minecraft.getInstance().level, areaCaptureHandler.firstTarget, areaCaptureHandler.secondTarget);
-                Minecraft.getInstance().setScreen(new UploadSchematicScreen(structure, bounds));
+                Minecraft.getInstance().setScreen(new UploadSchematicScreen(structure));
             });
 
     public static RenderStructureHandler<PlanariumRenderer.StructureRenderData> RENDER_HANDLER = createRenderHandler();

@@ -1692,6 +1692,9 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.gradient_mode", "Gradient Color Mode");
         add("ars_nouveau.gradient_color_2", "Optional, right-click to remove.");
         add("ars_nouveau.choose_structure", "Choose a Structure");
+        add("ars_nouveau.blocks", "Blocks");
+        add("ars_nouveau.qty", "Qty.");
+        add("ars_nouveau.total", "Total");
     }
 
     public void addCategory(String key, String value) {

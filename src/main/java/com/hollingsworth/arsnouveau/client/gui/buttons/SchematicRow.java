@@ -3,6 +3,7 @@ package com.hollingsworth.arsnouveau.client.gui.buttons;
 import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
 import com.hollingsworth.arsnouveau.client.gui.book.BaseBook;
+import com.hollingsworth.arsnouveau.client.gui.drawing_case.ViewSchematicScreen;
 import com.hollingsworth.nuggets.client.gui.GuiHelpers;
 import com.hollingsworth.nuggets.client.gui.NestedWidgets;
 import net.minecraft.ChatFormatting;
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 import java.util.List;
 
@@ -32,8 +34,10 @@ public class SchematicRow extends AbstractWidget implements NestedWidgets {
     public void onClick(double mouseX, double mouseY, int button) {
         super.onClick(mouseX, mouseY, button);
         if(isHovered()){
-            System.out.println("click");
-
+            if(location.isClientSide()){
+                StructureTemplate template = SchematicManager.loadStructure(Minecraft.getInstance().level, location.path());
+                Minecraft.getInstance().setScreen(new ViewSchematicScreen(template));
+            }
         }
     }
 
