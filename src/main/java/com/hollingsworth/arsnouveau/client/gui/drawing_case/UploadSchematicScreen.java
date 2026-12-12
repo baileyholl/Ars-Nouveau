@@ -20,10 +20,10 @@ public class UploadSchematicScreen extends ViewSchematicScreen {
     @Override
     public void init() {
         super.init();
-        addRenderableWidget(new FramedImageButton(screenLeft + 150, screenTop + 7, DocAssets.DC_ICON_CONFIRM, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 156, screenTop + 6, DocAssets.DC_ICON_CONFIRM, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
 
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
-        nameField = new NoShadowTextField(font, screenLeft + 24, screenTop + 38, 140, 12, nameField, Component.translatable("ars_nouveau.schematic_gui.type_here"));
+        nameField = new NoShadowTextField(font, screenLeft + 34, screenTop + 38, 140, 12, nameField, Component.translatable("ars_nouveau.schematic_gui.type_here"));
         nameField.setBordered(false);
         nameField.setTextColor(BaseBook.FONT_COLOR);
         if (nameField.getValue().isEmpty()) {

@@ -19,12 +19,12 @@ public class BaseDrawingCaseScreen extends BaseScreen {
     @Override
     public void init() {
         super.init();
-        addRenderableWidget(new FramedImageButton(screenLeft + 10, screenTop + 7, DocAssets.DC_ICON_CREATE, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 20, screenTop + 6, DocAssets.DC_ICON_CREATE, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             Minecraft.getInstance().setScreen(null);
             SchematicCaptureEvents.CAPTURE_HANDLER.startCapture();
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
 
-        addRenderableWidget(new FramedImageButton(screenLeft + 22, screenTop + 7, DocAssets.DC_ICON_LIST_SCHEMATIC, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 34, screenTop + 6, DocAssets.DC_ICON_LIST_SCHEMATIC, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             if(!(this instanceof DrawingCaseScreen)){
                 Networking.sendToServer(new PacketOpenDrawingCase());
             }
@@ -33,7 +33,7 @@ public class BaseDrawingCaseScreen extends BaseScreen {
 
     public void addBackButton(Consumer<Void> onClick) {
 
-        addRenderableWidget(new FramedImageButton(screenLeft + 162, screenTop + 7, DocAssets.DC_ICON_BACK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 170, screenTop + 6, DocAssets.DC_ICON_BACK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             onClick.accept(null);
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
     }

@@ -78,11 +78,11 @@ public class DrawingCaseScreen extends BaseDrawingCaseScreen {
 ////            template.load(Minecraft.getInstance().level.holderLookup(Registries.BLOCK), tag);
 ////            Minecraft.getInstance().setScreen(new UploadSchematicScreen(template, BoundingBox.fromCorners(BlockPos.ZERO, new BlockPos(99, 99, 99))));
 //        }));
-        upButton = new GuiImageButton(screenLeft + 125, screenTop + 212, DocAssets.BUTTON_UP, (b) -> {
+        upButton = new GuiImageButton(screenLeft + 135, screenTop + 208, DocAssets.BUTTON_UP, (b) -> {
             rowOffset = Math.max(rowOffset - 1, 0);
             layoutRows();
         }).withHoverImage(DocAssets.BUTTON_UP_HOVER);
-        downButton = new GuiImageButton(screenLeft + 142, screenTop + 212, DocAssets.BUTTON_DOWN, (b) -> {
+        downButton = new GuiImageButton(screenLeft + 152, screenTop + 208, DocAssets.BUTTON_DOWN, (b) -> {
             rowOffset = rowOffset + 1;
             layoutRows();
         }).withHoverImage(DocAssets.BUTTON_DOWN_HOVER);
@@ -101,7 +101,7 @@ public class DrawingCaseScreen extends BaseDrawingCaseScreen {
         }
         List<SchematicManager.StructureLocations> sliced = structureLocations.subList(rowOffset, Math.min(rowOffset + ROWS_PER_PAGE, structureLocations.size()));
         for (int i = 0; i < sliced.size(); i++) {
-            rows.add(addRenderableWidget(new SchematicRow(screenLeft + 20, screenTop + 45 + i * 12, sliced.get(i))));
+            rows.add(addRenderableWidget(new SchematicRow(screenLeft + 30, screenTop + 45 + i * 12, sliced.get(i))));
         }
         hasMoreElements = rowOffset + ROWS_PER_PAGE < structureLocations.size();
         hasPreviousElements = rowOffset > 0;
@@ -128,7 +128,7 @@ public class DrawingCaseScreen extends BaseDrawingCaseScreen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
-        graphics.drawString(Minecraft.getInstance().font, Component.translatable("ars_nouveau.choose_structure"), screenLeft + 20, screenTop + 30, BaseBook.FONT_COLOR, false);
-        DocClientUtils.blit(graphics, DocAssets.DC_GRAPHIC_LIST, screenLeft + 10, screenTop + 40);
+        graphics.drawString(Minecraft.getInstance().font, Component.translatable("ars_nouveau.choose_structure"), screenLeft + 30, screenTop + 30, BaseBook.FONT_COLOR, false);
+        DocClientUtils.blit(graphics, DocAssets.DC_GRAPHIC_LIST, screenLeft + 20, screenTop + 40);
     }
 }

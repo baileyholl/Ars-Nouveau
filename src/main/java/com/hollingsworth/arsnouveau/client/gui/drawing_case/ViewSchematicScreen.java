@@ -40,18 +40,18 @@ public class ViewSchematicScreen extends BaseDrawingCaseScreen{
         if (scenePreview != null) {
             scenePreview.close();
         }
-        scenePreview = new ScenePreview(screenLeft + 36, screenTop + 65, 120, 120, structureTemplate);
+        scenePreview = new ScenePreview(screenLeft + 46, screenTop + 65, 120, 120, structureTemplate);
         scenePreview.setYaw(225);
         scenePreview.setPitch(30);
         addRenderableWidget(scenePreview);
-        int gimbalX = screenLeft + 149;
+        int gimbalX = screenLeft + 159;
         int gimbalY = screenTop + 54;
         addRenderableWidget(new GimbalButton(gimbalX + 3, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHWEST, b -> setView(135)));
         addRenderableWidget(new GimbalButton(gimbalX + 9, gimbalY + 3, DocAssets.DC_GIMBAL_NORTHEAST, b -> setView(225)));
         addRenderableWidget(new GimbalButton(gimbalX + 3, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHWEST, b -> setView(45)));
         addRenderableWidget(new GimbalButton(gimbalX + 9, gimbalY + 9, DocAssets.DC_GIMBAL_SOUTHEAST, b -> setView(315)));
 
-        addRenderableWidget(new FramedImageButton(screenLeft + 162, screenTop + 7, DocAssets.DC_ICON_LIST_BLOCK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 170, screenTop + 6, DocAssets.DC_ICON_LIST_BLOCK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             List<StatePos> statePos = new StructureRenderData(structureTemplate).statePosCache;
             Minecraft.getInstance().setScreen(new ViewBlockListScreen(StatePos.getItemList(statePos == null ? new ArrayList<>() : new ArrayList<>(statePos)), this));
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
@@ -79,11 +79,11 @@ public class ViewSchematicScreen extends BaseDrawingCaseScreen{
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
         int yOffset = 50;
-        DocClientUtils.blit(graphics, DocAssets.DC_BORDER_PREVIEW, screenLeft + 20, screenTop + yOffset);
-        DocClientUtils.blit(graphics, DocAssets.DC_GIMBAL_CARDINAL, screenLeft + 149, screenTop + 54);
+        DocClientUtils.blit(graphics, DocAssets.DC_BORDER_PREVIEW, screenLeft + 30, screenTop + yOffset);
+        DocClientUtils.blit(graphics, DocAssets.DC_GIMBAL_CARDINAL, screenLeft + 159, screenTop + 54);
         yOffset += DocAssets.DC_BORDER_PREVIEW.height() + 2;
         Vec3i size = structureTemplate.getSize();
-        GuiHelpers.drawCenteredStringNoShadow(font, graphics, Component.literal(size.getX() + " x " + size.getY() + " x " + size.getZ()), screenLeft + 95, screenTop + yOffset, BaseBook.FONT_COLOR);
+        GuiHelpers.drawCenteredStringNoShadow(font, graphics, Component.literal(size.getX() + " x " + size.getY() + " x " + size.getZ()), screenLeft + 105, screenTop + yOffset, BaseBook.FONT_COLOR);
     }
 
 }

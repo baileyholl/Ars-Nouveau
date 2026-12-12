@@ -43,11 +43,11 @@ public class ViewBlockListScreen extends BaseDrawingCaseScreen {
         super.init();
         rows.clear();
         addBackButton(v -> Minecraft.getInstance().setScreen(parent));
-        upButton = new GuiImageButton(screenLeft + 125, screenTop + 212, DocAssets.BUTTON_UP, (b) -> {
+        upButton = new GuiImageButton(screenLeft + 135, screenTop + 208, DocAssets.BUTTON_UP, (b) -> {
             rowOffset = Math.max(rowOffset - 1, 0);
             layoutRows();
         }).withHoverImage(DocAssets.BUTTON_UP_HOVER);
-        downButton = new GuiImageButton(screenLeft + 142, screenTop + 212, DocAssets.BUTTON_DOWN, (b) -> {
+        downButton = new GuiImageButton(screenLeft + 152, screenTop + 208, DocAssets.BUTTON_DOWN, (b) -> {
             rowOffset = rowOffset + 1;
             layoutRows();
         }).withHoverImage(DocAssets.BUTTON_DOWN_HOVER);
@@ -66,7 +66,7 @@ public class ViewBlockListScreen extends BaseDrawingCaseScreen {
         }
         List<Map.Entry<ItemStackKey, Integer>> sliced = blockList.subList(rowOffset, Math.min(rowOffset + ROWS_PER_PAGE, blockList.size()));
         for (int i = 0; i < sliced.size(); i++) {
-            rows.add(addRenderableWidget(new BlockListRow(screenLeft + 20, screenTop + 44 + i * 12, sliced.get(i).getKey().getStack(), sliced.get(i).getValue())));
+            rows.add(addRenderableWidget(new BlockListRow(screenLeft + 30, screenTop + 44 + i * 12, sliced.get(i).getKey().getStack(), sliced.get(i).getValue())));
         }
         hasMoreElements = rowOffset + ROWS_PER_PAGE < blockList.size();
         hasPreviousElements = rowOffset > 0;
@@ -93,10 +93,10 @@ public class ViewBlockListScreen extends BaseDrawingCaseScreen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         super.render(graphics, mouseX, mouseY, partialTicks);
-        DocClientUtils.blit(graphics, DocAssets.DC_GRAPHIC_LIST2, screenLeft + 10, screenTop + 40);
-        graphics.drawString(font, Component.translatable("ars_nouveau.blocks"), screenLeft + 20, screenTop + 31, BaseBook.FONT_COLOR, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.qty"), screenLeft + 143, screenTop + 31, BaseBook.FONT_COLOR, false);
-        graphics.drawString(font, Component.translatable("ars_nouveau.total"), screenLeft + 104, screenTop + 201, BaseBook.FONT_COLOR, false);
-        GuiHelpers.drawCenteredStringNoShadow(font, graphics, Component.literal(String.valueOf(total)), screenLeft + 152, screenTop + 201, BaseBook.FONT_COLOR);
+        DocClientUtils.blit(graphics, DocAssets.DC_GRAPHIC_LIST2, screenLeft + 20, screenTop + 40);
+        graphics.drawString(font, Component.translatable("ars_nouveau.blocks"), screenLeft + 30, screenTop + 31, BaseBook.FONT_COLOR, false);
+        graphics.drawString(font, Component.translatable("ars_nouveau.qty"), screenLeft + 153, screenTop + 31, BaseBook.FONT_COLOR, false);
+        graphics.drawString(font, Component.translatable("ars_nouveau.total"), screenLeft + 114, screenTop + 201, BaseBook.FONT_COLOR, false);
+        GuiHelpers.drawCenteredStringNoShadow(font, graphics, Component.literal(String.valueOf(total)), screenLeft + 162, screenTop + 201, BaseBook.FONT_COLOR);
     }
 }
