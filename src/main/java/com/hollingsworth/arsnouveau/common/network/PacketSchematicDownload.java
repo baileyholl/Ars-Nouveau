@@ -49,23 +49,31 @@ public class PacketSchematicDownload extends AbstractPacket {
 
     @Override
     public void onClientReceived(Minecraft minecraft, Player player) {
-        if (!PENDING_DOWNLOADS.remove(id)) {
-            Log.getLogger().warn("Ignoring unrequested schematic download {}", id);
-            return;
+        Handle.handle(this, minecraft, player);
+    }
+
+    private static class Handle {
+        public static void handle(PacketSchematicDownload packet, Minecraft minecraft, Player player) {
+            if (!PENDING_DOWNLOADS.remove(packet.id)) {
+                Log.getLogger().warn("Ignoring unrequested schematic download {}", packet.id);
+                return;
+            }
+            if (packet.template.getSize().equals(Vec3i.ZERO)) {
+                Log.getLogger().warn("Downloaded schematic {} is empty", packet.id);
+                return;
+            }
+            if (!minecraft.hasSingleplayerServer()) {
+                Path path = SchematicManager.getPath(player.level(), packet.owner, packet.id);
+                try {
+                    Files.createDirectories(path.getParent());
+                    NbtIo.writeCompressed(packet.template.save(new CompoundTag()), path);
+                } catch (IOException e) {
+                    Log.getLogger().error("Failed to save downloaded schematic {}", path, e);
+                    return;
+                }
+            }
+            minecraft.setScreen(new ViewSchematicScreen(packet.template));
         }
-        if (template.getSize().equals(Vec3i.ZERO)) {
-            Log.getLogger().warn("Downloaded schematic {} is empty", id);
-            return;
-        }
-        Path path = SchematicManager.getPath(player.level(), owner, id);
-        try {
-            Files.createDirectories(path.getParent());
-            NbtIo.writeCompressed(template.save(new CompoundTag()), path);
-        } catch (IOException e) {
-            Log.getLogger().error("Failed to save downloaded schematic {}", path, e);
-            return;
-        }
-        minecraft.setScreen(new ViewSchematicScreen(template));
     }
 
     @Override

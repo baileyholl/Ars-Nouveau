@@ -124,7 +124,11 @@ public class SchematicManager {
     }
 
     public static Path getPath(Level level, UUID owner, UUID uuid) {
-        return level.isClientSide ? SCHEMATICS_DIR.resolve(uuid + ".nbt") : UPLOADED_SCHEMATICS_DIR.resolve(owner.toString()).resolve(uuid + ".nbt");
+        return level.isClientSide ? SCHEMATICS_DIR.resolve(uuid + ".nbt") : getUploadedPath(owner, uuid);
+    }
+
+    public static Path getUploadedPath(UUID owner, UUID uuid) {
+        return UPLOADED_SCHEMATICS_DIR.resolve(owner.toString()).resolve(uuid + ".nbt");
     }
 
     public static List<StructureLocations> getUploadedLocations() {

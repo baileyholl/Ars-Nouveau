@@ -41,6 +41,9 @@ public class SchematicRow extends AbstractWidget implements NestedWidgets {
         if(isHovered()){
             Minecraft minecraft = Minecraft.getInstance();
             Path path = SchematicManager.getPath(minecraft.level, location.owner(), location.id());
+            if(!Files.exists(path) && minecraft.hasSingleplayerServer()){
+                path = SchematicManager.getUploadedPath(location.owner(), location.id());
+            }
             if(Files.exists(path)){
                 StructureTemplate template = SchematicManager.loadStructure(minecraft.level, path);
                 minecraft.setScreen(new ViewSchematicScreen(template));

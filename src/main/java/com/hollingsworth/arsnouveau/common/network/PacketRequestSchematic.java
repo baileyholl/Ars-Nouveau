@@ -36,7 +36,7 @@ public class PacketRequestSchematic extends AbstractPacket {
 
     @Override
     public void onServerReceived(MinecraftServer minecraftServer, ServerPlayer player) {
-        Path path = SchematicManager.UPLOADED_SCHEMATICS_DIR.resolve(owner.toString()).resolve(id + ".nbt");
+        Path path = SchematicManager.getUploadedPath(owner, id);
         if (!Files.isRegularFile(path)) {
             return;
         }
