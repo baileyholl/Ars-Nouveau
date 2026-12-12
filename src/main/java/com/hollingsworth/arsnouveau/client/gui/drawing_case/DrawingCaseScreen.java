@@ -29,9 +29,8 @@ public class DrawingCaseScreen extends BaseDrawingCaseScreen {
 
     public DrawingCaseScreen(List<SchematicManager.StructureLocations> serverLocations){
         super();
-        this.structureLocations = serverLocations;
-        var localStructures = SchematicManager.getClientLocations(Minecraft.getInstance().player.getUUID());
-        for(var struct : localStructures){
+        this.structureLocations = SchematicManager.getClientLocations(Minecraft.getInstance().player.getUUID());
+        for(var struct : serverLocations){
             if(structureLocations.stream().noneMatch(s -> s.id().equals(struct.id()))){
                 structureLocations.add(struct);
             }

@@ -4,6 +4,9 @@ import com.hollingsworth.arsnouveau.api.documentation.DocAssets;
 import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
 import com.hollingsworth.arsnouveau.client.gui.book.BaseBook;
 import com.hollingsworth.arsnouveau.client.gui.drawing_case.ViewSchematicScreen;
+import com.hollingsworth.arsnouveau.common.network.Networking;
+import com.hollingsworth.arsnouveau.common.network.PacketRequestSchematic;
+import com.hollingsworth.arsnouveau.common.network.PacketSchematicDownload;
 import com.hollingsworth.nuggets.client.gui.GuiHelpers;
 import com.hollingsworth.nuggets.client.gui.NestedWidgets;
 import net.minecraft.ChatFormatting;
@@ -14,6 +17,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 public class SchematicRow extends AbstractWidget implements NestedWidgets {
@@ -26,7 +31,7 @@ public class SchematicRow extends AbstractWidget implements NestedWidgets {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        String name = location.path().getFileName().toString();
+        String name = location.id().toString();
         guiGraphics.drawString(Minecraft.getInstance().font, Component.literal(name.substring(0, Math.min(name.length(), 20))), x, y, GuiHelpers.isMouseInRelativeRange(mouseX, mouseY, this) ? ChatFormatting.DARK_PURPLE.getColor() : BaseBook.FONT_COLOR, false);
     }
 
@@ -34,9 +39,13 @@ public class SchematicRow extends AbstractWidget implements NestedWidgets {
     public void onClick(double mouseX, double mouseY, int button) {
         super.onClick(mouseX, mouseY, button);
         if(isHovered()){
-            if(location.isClientSide()){
-                StructureTemplate template = SchematicManager.loadStructure(Minecraft.getInstance().level, location.path());
-                Minecraft.getInstance().setScreen(new ViewSchematicScreen(template));
+            Minecraft minecraft = Minecraft.getInstance();
+            Path path = SchematicManager.getPath(minecraft.level, location.owner(), location.id());
+            if(Files.exists(path)){
+                StructureTemplate template = SchematicManager.loadStructure(minecraft.level, path);
+                minecraft.setScreen(new ViewSchematicScreen(template));
+            }else if(PacketSchematicDownload.PENDING_DOWNLOADS.add(location.id())){
+                Networking.sendToServer(new PacketRequestSchematic(location.owner(), location.id()));
             }
         }
     }

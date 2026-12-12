@@ -1695,6 +1695,7 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.blocks", "Blocks");
         add("ars_nouveau.qty", "Qty.");
         add("ars_nouveau.total", "Total");
+        add("ars_nouveau.schematic.too_large", "Schematic is too large to load.");
     }
 
     public void addCategory(String key, String value) {

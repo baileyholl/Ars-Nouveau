@@ -3,7 +3,6 @@ package com.hollingsworth.arsnouveau.api.structure;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.compat.CreateHandler;
 import com.hollingsworth.arsnouveau.common.items.data.SchematicData;
-import com.hollingsworth.arsnouveau.common.util.ANCodecs;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import com.hollingsworth.arsnouveau.setup.config.ServerConfig;
 import net.minecraft.core.BlockPos;
@@ -41,10 +40,22 @@ import java.util.zip.GZIPInputStream;
 public class SchematicManager {
     public static final Path SCHEMATICS_DIR = FMLPaths.GAMEDIR.get().resolve("schematics");
     public static final Path UPLOADED_SCHEMATICS_DIR = SCHEMATICS_DIR.resolve("uploaded");
+    public static final StreamCodec<RegistryFriendlyByteBuf, StructureTemplate> TEMPLATE_STREAM = StreamCodec.of(
+            (buf, template) -> ByteBufCodecs.TRUSTED_COMPOUND_TAG.encode(buf, template.save(new CompoundTag())),
+            buf -> {
+                StructureTemplate template = new StructureTemplate();
+                template.load(buf.registryAccess().lookupOrThrow(Registries.BLOCK), ByteBufCodecs.compoundTagCodec(NbtAccounter::unlimitedHeap).decode(buf));
+                return template;
+            });
 
     // Yoinked from create
     public static boolean saveSchematic(Player player, BoundingBox bounds, UUID uuid) {
         Level level = player.level();
+        int maxDimension = ServerConfig.MAX_SCHEMATIC_DIMENSION.get();
+        if (bounds.getXSpan() > maxDimension || bounds.getYSpan() > maxDimension || bounds.getZSpan() > maxDimension) {
+            player.displayClientMessage(Component.translatable("ars_nouveau.schematic.too_large"), false);
+            return false;
+        }
         if (!level.hasChunksAt(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
             return false;
         }
@@ -153,7 +164,7 @@ public class SchematicManager {
                 }
                 UUID id = parseUuid(name.substring(0, name.length() - 4));
                 if (id != null) {
-                    out.add(new StructureLocations(id, owner, isUploaded, isClientSide, file));
+                    out.add(new StructureLocations(id, owner, isUploaded, isClientSide));
                 }
             }
         } catch (IOException e) {
@@ -169,7 +180,7 @@ public class SchematicManager {
         }
     }
 
-    public record StructureLocations(UUID id, UUID owner, boolean isUploaded, boolean isClientSide, Path path){
+    public record StructureLocations(UUID id, UUID owner, boolean isUploaded, boolean isClientSide){
         public static StreamCodec<RegistryFriendlyByteBuf, StructureLocations> STREAM = StreamCodec.composite(
                 UUIDUtil.STREAM_CODEC,
                 StructureLocations::id,
@@ -179,8 +190,6 @@ public class SchematicManager {
                 StructureLocations::isUploaded,
                 ByteBufCodecs.BOOL,
                 StructureLocations::isClientSide,
-                ANCodecs.PATH_STREAM,
-                StructureLocations::path,
                 StructureLocations::new
         );
     }

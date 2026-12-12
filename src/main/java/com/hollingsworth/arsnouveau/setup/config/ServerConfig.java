@@ -26,6 +26,7 @@ public class ServerConfig {
     public static ModConfigSpec.IntValue PLANARIUM_UPDATE_RATE;
     public static ModConfigSpec.IntValue MAX_SCHEMATICS;
     public static ModConfigSpec.IntValue MAX_SCHEMATIC_SIZE;
+    public static ModConfigSpec.IntValue MAX_SCHEMATIC_DIMENSION;
 
     static {
         ModConfigSpec.Builder SERVER_BUILDER = new ModConfigSpec.Builder();
@@ -65,6 +66,7 @@ public class ServerConfig {
         SERVER_BUILDER.pop().push("schematics");
         MAX_SCHEMATICS = SERVER_BUILDER.comment("Max schematics stored per player, shared with Create if present").defineInRange("maxSchematics", 10, 1, Integer.MAX_VALUE);
         MAX_SCHEMATIC_SIZE = SERVER_BUILDER.comment("Max schematic upload size allowed in KB.").defineInRange("maxSchematicSize", 256, 16, Integer.MAX_VALUE);
+        MAX_SCHEMATIC_DIMENSION = SERVER_BUILDER.comment("Max length of a captured schematic along any axis").defineInRange("maxSchematicDimension", 128, 1, Integer.MAX_VALUE);
         SERVER_BUILDER.pop();
 
         SERVER_CONFIG = SERVER_BUILDER.build();

@@ -17,6 +17,7 @@ import com.hollingsworth.arsnouveau.client.gui.book.ParticleOverviewScreen;
 import com.hollingsworth.arsnouveau.client.gui.radial_menu.GuiRadialMenu;
 import com.hollingsworth.arsnouveau.client.renderer.tile.PlanariumRenderer;
 import com.hollingsworth.arsnouveau.client.renderer.world.PantomimeRenderer;
+import com.hollingsworth.arsnouveau.common.network.PacketSchematicDownload;
 import com.hollingsworth.arsnouveau.common.block.tile.*;
 import com.hollingsworth.arsnouveau.common.block.tile.ArchwoodChestTile;
 import com.hollingsworth.arsnouveau.common.block.tile.GhostWeaveTile;
@@ -256,6 +257,7 @@ public class ClientEvents {
         DocPlayerData.previousScreen = null;
         GuiEntityInfoHUD.lastHovered = null;
         CameraController.setCameraStorage(null);
+        PacketSchematicDownload.PENDING_DOWNLOADS.clear();
     }
 
     @SubscribeEvent

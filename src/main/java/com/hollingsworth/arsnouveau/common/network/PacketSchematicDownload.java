@@ -1,0 +1,75 @@
+package com.hollingsworth.arsnouveau.common.network;
+
+import com.hollingsworth.arsnouveau.ArsNouveau;
+import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
+import com.hollingsworth.arsnouveau.client.gui.drawing_case.ViewSchematicScreen;
+import com.hollingsworth.arsnouveau.common.util.Log;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+public class PacketSchematicDownload extends AbstractPacket {
+    public static final Type<PacketSchematicDownload> TYPE = new Type<>(ArsNouveau.prefix("schematic_download"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, PacketSchematicDownload> CODEC = StreamCodec.composite(
+            UUIDUtil.STREAM_CODEC,
+            p -> p.owner,
+            UUIDUtil.STREAM_CODEC,
+            p -> p.id,
+            SchematicManager.TEMPLATE_STREAM,
+            p -> p.template,
+            PacketSchematicDownload::new
+    );
+
+    public static final Set<UUID> PENDING_DOWNLOADS = new HashSet<>();
+
+    public UUID owner;
+    public UUID id;
+    public StructureTemplate template;
+
+    public PacketSchematicDownload(UUID owner, UUID id, StructureTemplate template) {
+        this.owner = owner;
+        this.id = id;
+        this.template = template;
+    }
+
+    @Override
+    public void onClientReceived(Minecraft minecraft, Player player) {
+        if (!PENDING_DOWNLOADS.remove(id)) {
+            Log.getLogger().warn("Ignoring unrequested schematic download {}", id);
+            return;
+        }
+        if (template.getSize().equals(Vec3i.ZERO)) {
+            Log.getLogger().warn("Downloaded schematic {} is empty", id);
+            return;
+        }
+        Path path = SchematicManager.getPath(player.level(), owner, id);
+        try {
+            Files.createDirectories(path.getParent());
+            NbtIo.writeCompressed(template.save(new CompoundTag()), path);
+        } catch (IOException e) {
+            Log.getLogger().error("Failed to save downloaded schematic {}", path, e);
+            return;
+        }
+        minecraft.setScreen(new ViewSchematicScreen(template));
+    }
+
+    @Override
+    public @NotNull Type<? extends CustomPacketPayload> type() {
+        return TYPE;
+    }
+}
