@@ -36,7 +36,7 @@ public class SchematicCaptureEvents {
                     return;
                 }
                 var structure = WorldHelpers.getStructure(Minecraft.getInstance().level, areaCaptureHandler.firstTarget, areaCaptureHandler.secondTarget);
-                Minecraft.getInstance().setScreen(new UploadSchematicScreen(structure));
+                Minecraft.getInstance().setScreen(new UploadSchematicScreen(structure, areaCaptureHandler.firstTarget, areaCaptureHandler.secondTarget));
             });
 
     public static RenderStructureHandler<PlanariumRenderer.StructureRenderData> RENDER_HANDLER = createRenderHandler();

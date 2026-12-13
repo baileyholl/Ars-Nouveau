@@ -23,14 +23,18 @@ public class BlockListRow extends AbstractWidget {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        RenderUtils.drawItemAsIcon(stack, guiGraphics, x - 3, y - 3, 10, false);
+        var pose = guiGraphics.pose();
+        pose.pushPose();
+        pose.translate(0, -0.5, 0);
+        RenderUtils.drawItemAsIcon(stack, guiGraphics, x - 3, y - 3, 8, false);
+        pose.popPose();
         String name = stack.getHoverName().getString();
-        guiGraphics.drawString(Minecraft.getInstance().font, name.substring(0, Math.min(name.length(), 24)), x + 10, y + 1, BaseBook.FONT_COLOR, false);
+        guiGraphics.drawString(Minecraft.getInstance().font, name.substring(0, Math.min(name.length(), 24)), x + 12, y + 1, BaseBook.FONT_COLOR, false);
 //        DocClientUtils.drawStringScaled(guiGraphics, Component.literal(name.substring(0, Math.min(name.length(), 24))), x + 10, y + 1, BaseBook.FONT_COLOR, 0.8f, false);
         Font font = Minecraft.getInstance().font;
         Component countText = Component.literal(String.valueOf(count));//.withStyle(Style.EMPTY.withFont(Minecraft.UNIFORM_FONT));
 //        guiGraphics.drawString(Minecraft.getInstance().font, countText, x + 133 - font.width(countText), y + 1, BaseBook.FONT_COLOR, false);
-        GuiHelpers.drawCenteredStringNoShadow(Minecraft.getInstance().font, guiGraphics, countText, x + 132, y + 1, BaseBook.FONT_COLOR);
+        GuiHelpers.drawCenteredStringNoShadow(Minecraft.getInstance().font, guiGraphics, countText, x + 136, y + 1, BaseBook.FONT_COLOR);
 //        DocClientUtils.drawStringScaled(guiGraphics, countText, x + 133 - font.width(countText), y + 1, BaseBook.FONT_COLOR, 0.8f, false);
     }
 

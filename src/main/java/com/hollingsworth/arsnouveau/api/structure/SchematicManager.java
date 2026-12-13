@@ -6,7 +6,6 @@ import com.hollingsworth.arsnouveau.common.items.data.SchematicData;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import com.hollingsworth.arsnouveau.setup.config.ServerConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -33,7 +32,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
+import java.util.Locale;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 
@@ -49,8 +48,20 @@ public class SchematicManager {
             });
 
     // Yoinked from create
-    public static boolean saveSchematic(Player player, BoundingBox bounds, UUID uuid) {
+    public static String sanitizeName(String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("\\W+", "_");
+    }
+
+    public static boolean isValidOwner(String owner) {
+        return owner.matches("[.*]?\\w{1,16}");
+    }
+
+    public static boolean saveSchematic(Player player, BoundingBox bounds, String name) {
         Level level = player.level();
+        name = sanitizeName(name);
+        if (name.isEmpty()) {
+            return false;
+        }
         int maxDimension = ServerConfig.MAX_SCHEMATIC_DIMENSION.get();
         if (bounds.getXSpan() > maxDimension || bounds.getYSpan() > maxDimension || bounds.getZSpan() > maxDimension) {
             player.displayClientMessage(Component.translatable("ars_nouveau.schematic.too_large"), false);
@@ -71,7 +82,7 @@ public class SchematicManager {
         if (ArsNouveau.createLoaded) {
             CreateHandler.clampGlueBoxes(level, AABB.of(bounds), tag);
         }
-        Path path = getPath(level, player.getUUID(), uuid);
+        Path path = getPath(level, player.getGameProfile().getName(), name);
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             NbtIo.writeCompressed(tag, out);
@@ -100,7 +111,7 @@ public class SchematicManager {
     }
 
     public static StructureTemplate loadSchematic(Level level, SchematicData data) {
-        return loadStructure(level, getPath(level, data.owner(), data.uuid()));
+        return loadStructure(level, getPath(level, data.owner(), data.name()));
     }
 
     public static StructureTemplate loadStructure(Level level, Path path) {
@@ -123,12 +134,12 @@ public class SchematicManager {
         return template;
     }
 
-    public static Path getPath(Level level, UUID owner, UUID uuid) {
-        return level.isClientSide ? SCHEMATICS_DIR.resolve(uuid + ".nbt") : getUploadedPath(owner, uuid);
+    public static Path getPath(Level level, String owner, String name) {
+        return level.isClientSide ? SCHEMATICS_DIR.resolve(name + ".nbt") : getUploadedPath(owner, name);
     }
 
-    public static Path getUploadedPath(UUID owner, UUID uuid) {
-        return UPLOADED_SCHEMATICS_DIR.resolve(owner.toString()).resolve(uuid + ".nbt");
+    public static Path getUploadedPath(String owner, String name) {
+        return UPLOADED_SCHEMATICS_DIR.resolve(owner).resolve(name + ".nbt");
     }
 
     public static List<StructureLocations> getUploadedLocations() {
@@ -138,8 +149,8 @@ public class SchematicManager {
         }
         try (Stream<Path> ownerDirs = Files.list(UPLOADED_SCHEMATICS_DIR)) {
             for (Path ownerDir : ownerDirs.filter(Files::isDirectory).toList()) {
-                UUID owner = parseUuid(ownerDir.getFileName().toString());
-                if (owner == null) {
+                String owner = ownerDir.getFileName().toString();
+                if (!isValidOwner(owner)) {
                     continue;
                 }
                 collectLocations(ownerDir, owner, true, false, locations);
@@ -150,13 +161,13 @@ public class SchematicManager {
         return locations;
     }
 
-    public static List<StructureLocations> getClientLocations(UUID owner) {
+    public static List<StructureLocations> getClientLocations(String owner) {
         List<StructureLocations> locations = new ArrayList<>();
         collectLocations(SCHEMATICS_DIR, owner, false, true, locations);
         return locations;
     }
 
-    private static void collectLocations(Path dir, UUID owner, boolean isUploaded, boolean isClientSide, List<StructureLocations> out) {
+    private static void collectLocations(Path dir, String owner, boolean isUploaded, boolean isClientSide, List<StructureLocations> out) {
         if (!Files.isDirectory(dir)) {
             return;
         }
@@ -166,8 +177,8 @@ public class SchematicManager {
                 if (!name.endsWith(".nbt")) {
                     continue;
                 }
-                UUID id = parseUuid(name.substring(0, name.length() - 4));
-                if (id != null) {
+                String id = name.substring(0, name.length() - 4);
+                if (!id.isEmpty() && id.equals(sanitizeName(id))) {
                     out.add(new StructureLocations(id, owner, isUploaded, isClientSide));
                 }
             }
@@ -176,19 +187,11 @@ public class SchematicManager {
         }
     }
 
-    private static UUID parseUuid(String text) {
-        try {
-            return UUID.fromString(text);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
-    }
-
-    public record StructureLocations(UUID id, UUID owner, boolean isUploaded, boolean isClientSide){
+    public record StructureLocations(String id, String owner, boolean isUploaded, boolean isClientSide){
         public static StreamCodec<RegistryFriendlyByteBuf, StructureLocations> STREAM = StreamCodec.composite(
-                UUIDUtil.STREAM_CODEC,
+                ByteBufCodecs.STRING_UTF8,
                 StructureLocations::id,
-                UUIDUtil.STREAM_CODEC,
+                ByteBufCodecs.STRING_UTF8,
                 StructureLocations::owner,
                 ByteBufCodecs.BOOL,
                 StructureLocations::isUploaded,

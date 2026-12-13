@@ -2,9 +2,9 @@ package com.hollingsworth.arsnouveau.common.network;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
@@ -14,28 +14,30 @@ import org.jetbrains.annotations.NotNull;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.UUID;
 
 public class PacketRequestSchematic extends AbstractPacket {
     public static final Type<PacketRequestSchematic> TYPE = new Type<>(ArsNouveau.prefix("request_schematic"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketRequestSchematic> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC,
+            ByteBufCodecs.STRING_UTF8,
             p -> p.owner,
-            UUIDUtil.STREAM_CODEC,
+            ByteBufCodecs.STRING_UTF8,
             p -> p.id,
             PacketRequestSchematic::new
     );
 
-    public UUID owner;
-    public UUID id;
+    public String owner;
+    public String id;
 
-    public PacketRequestSchematic(UUID owner, UUID id) {
+    public PacketRequestSchematic(String owner, String id) {
         this.owner = owner;
         this.id = id;
     }
 
     @Override
     public void onServerReceived(MinecraftServer minecraftServer, ServerPlayer player) {
+        if (!SchematicManager.isValidOwner(owner) || id.isEmpty() || !id.equals(SchematicManager.sanitizeName(id))) {
+            return;
+        }
         Path path = SchematicManager.getUploadedPath(owner, id);
         if (!Files.isRegularFile(path)) {
             return;

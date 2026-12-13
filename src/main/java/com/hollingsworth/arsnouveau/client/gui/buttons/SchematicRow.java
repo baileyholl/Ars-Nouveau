@@ -31,7 +31,7 @@ public class SchematicRow extends AbstractWidget implements NestedWidgets {
 
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        String name = location.id().toString();
+        String name = location.id();
         guiGraphics.drawString(Minecraft.getInstance().font, Component.literal(name.substring(0, Math.min(name.length(), 20))), x, y, GuiHelpers.isMouseInRelativeRange(mouseX, mouseY, this) ? ChatFormatting.DARK_PURPLE.getColor() : BaseBook.FONT_COLOR, false);
     }
 
@@ -46,7 +46,7 @@ public class SchematicRow extends AbstractWidget implements NestedWidgets {
             }
             if(Files.exists(path)){
                 StructureTemplate template = SchematicManager.loadStructure(minecraft.level, path);
-                minecraft.setScreen(new ViewSchematicScreen(template));
+                minecraft.setScreen(new ViewSchematicScreen(template, location.id()));
             }else if(PacketSchematicDownload.PENDING_DOWNLOADS.add(location.id())){
                 Networking.sendToServer(new PacketRequestSchematic(location.owner(), location.id()));
             }

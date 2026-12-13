@@ -5,11 +5,11 @@ import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
 import com.hollingsworth.arsnouveau.client.gui.drawing_case.ViewSchematicScreen;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
@@ -21,27 +21,26 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
 public class PacketSchematicDownload extends AbstractPacket {
     public static final Type<PacketSchematicDownload> TYPE = new Type<>(ArsNouveau.prefix("schematic_download"));
     public static final StreamCodec<RegistryFriendlyByteBuf, PacketSchematicDownload> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC,
+            ByteBufCodecs.STRING_UTF8,
             p -> p.owner,
-            UUIDUtil.STREAM_CODEC,
+            ByteBufCodecs.STRING_UTF8,
             p -> p.id,
             SchematicManager.TEMPLATE_STREAM,
             p -> p.template,
             PacketSchematicDownload::new
     );
 
-    public static final Set<UUID> PENDING_DOWNLOADS = new HashSet<>();
+    public static final Set<String> PENDING_DOWNLOADS = new HashSet<>();
 
-    public UUID owner;
-    public UUID id;
+    public String owner;
+    public String id;
     public StructureTemplate template;
 
-    public PacketSchematicDownload(UUID owner, UUID id, StructureTemplate template) {
+    public PacketSchematicDownload(String owner, String id, StructureTemplate template) {
         this.owner = owner;
         this.id = id;
         this.template = template;
@@ -72,7 +71,7 @@ public class PacketSchematicDownload extends AbstractPacket {
                     return;
                 }
             }
-            minecraft.setScreen(new ViewSchematicScreen(packet.template));
+            minecraft.setScreen(new ViewSchematicScreen(packet.template, packet.id));
         }
     }
 
