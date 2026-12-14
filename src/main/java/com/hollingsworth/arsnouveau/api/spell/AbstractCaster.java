@@ -280,6 +280,17 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
     }
 
     public InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @Nullable Component invalidMessage, @NotNull Spell spell) {
+        return castSpell(worldIn, entity, handIn, invalidMessage, spell, null);
+    }
+
+    public InteractionResultHolder<ItemStack> castSpell(SpellContext spellContext, InteractionHand handIn, @Nullable Component invalidMessage) {
+        if (!(spellContext.level instanceof ServerLevel serverLevel)) {
+            return InteractionResultHolder.pass(spellContext.getCasterTool());
+        }
+        return castSpell(serverLevel, spellContext.getUnwrappedCaster(), handIn, invalidMessage, spellContext.getSpell(), spellContext);
+    }
+
+    private InteractionResultHolder<ItemStack> castSpell(Level worldIn, LivingEntity entity, InteractionHand handIn, @Nullable Component invalidMessage, @NotNull Spell spell, @Nullable SpellContext spellContext) {
         ItemStack stack = entity.getItemInHand(handIn);
 
         if (!(worldIn instanceof ServerLevel serverLevel))
@@ -290,8 +301,13 @@ public abstract class AbstractCaster<T extends AbstractCaster<T>> implements Too
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
         }
         Player player = ANFakePlayer.getOrFakePlayer(serverLevel, entity);
-        IWrappedCaster wrappedCaster = entity instanceof Player pCaster ? new PlayerCaster(pCaster) : new LivingCaster(entity);
-        SpellResolver resolver = getSpellResolver(new SpellContext(worldIn, spell, entity, wrappedCaster, stack), worldIn, player, handIn);
+        if (spellContext == null) {
+            IWrappedCaster wrappedCaster = entity instanceof Player pCaster ? new PlayerCaster(pCaster) : new LivingCaster(entity);
+            spellContext = new SpellContext(worldIn, spell, entity, wrappedCaster, stack);
+        } else {
+            spellContext.withSpell(spell);
+        }
+        SpellResolver resolver = getSpellResolver(spellContext, worldIn, player, handIn);
         boolean isSensitive = resolver.spell.getBuffsAtIndex(0, entity, AugmentSensitive.INSTANCE) > 0;
         HitResult result = SpellUtil.rayTrace(entity, 0.5 + player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue(), 1, isSensitive);
         if (result instanceof BlockHitResult blockHit) {
