@@ -8,11 +8,17 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import oshi.util.tuples.Pair;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public abstract class FeaturePlacementRitual extends AbstractRitual {
 
@@ -53,18 +59,23 @@ public abstract class FeaturePlacementRitual extends AbstractRitual {
     }
 
     public List<BlockPos> getTargetPositions() {
+        if (getWorld() == null || getPos() == null) return new ArrayList<>();
         List<BlockPos> positions = new ArrayList<>();
         BlockPos pos = getPos();
         Pair<BlockPos, BlockPos> offsets = features.get(featureIndex).getCustomOffsets();
         BlockPos lowerBound = getPos().offset(-checkRadius, 0, -checkRadius).offset(lowerOffset).offset(offsets.getA());
         BlockPos upperBound = getPos().offset(checkRadius, 0, checkRadius).offset(upperOffset).offset(offsets.getB());
+        boolean isNether = getWorld().dimension() == Level.NETHER;
         for (BlockPos nextPos : BlockPos.betweenClosed(lowerBound, upperBound)) {
-            double x = nextPos.getX() + 0.5;
-            double y = nextPos.getY() + 0.5;
-            double z = nextPos.getZ() + 0.5;
+            BlockPos surfacePos = getWorld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, nextPos);
+            if (isNether && surfacePos.getY() >= 128 && nextPos.getY() < 128) // avoid targeting the nether roof while below it, but can be allowed if executed on top of it
+                surfacePos = nextPos;
+            double x = surfacePos.getX() + 0.5;
+            double y = surfacePos.getY() + 0.5;
+            double z = surfacePos.getZ() + 0.5;
             double dist = BlockUtil.distanceFrom(getWorld(), new Vec3(x, y, z), new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
             if (dist <= checkRadius) {
-                positions.add(nextPos.immutable());
+                positions.add(surfacePos.immutable());
             }
         }
         Collections.shuffle(positions);
@@ -74,7 +85,7 @@ public abstract class FeaturePlacementRitual extends AbstractRitual {
 
     @Override
     public void tick() {
-        if (getWorld().isClientSide) {
+        if (getWorld() == null || getWorld().isClientSide) {
             return;
         }
 
@@ -88,11 +99,13 @@ public abstract class FeaturePlacementRitual extends AbstractRitual {
                 targetPositions = getTargetPositions();
                 positionIndex = 0;
             }
-            BlockPos targetPos = targetPositions.get(positionIndex);
-            IPlaceableFeature feature = features.get(featureIndex);
-            if (isEnoughBlocksFrom(feature.getFeatureName(), targetPos, feature.distanceFromOthers()) && feature.onPlace(getWorld(), targetPos, this, tile)) {
-                featureMap.computeIfAbsent(feature.getFeatureName(), k -> new ArrayList<>()).add(targetPos.immutable());
-                return;
+            if (!targetPositions.isEmpty()) {
+                BlockPos targetPos = targetPositions.get(positionIndex);
+                IPlaceableFeature feature = features.get(featureIndex);
+                if (isEnoughBlocksFrom(feature.getFeatureName(), targetPos, feature.distanceFromOthers()) && feature.onPlace(getWorld(), targetPos, this, tile)) {
+                    featureMap.computeIfAbsent(feature.getFeatureName(), k -> new ArrayList<>()).add(targetPos.immutable());
+                    return;
+                }
             }
             positionIndex++;
         }
