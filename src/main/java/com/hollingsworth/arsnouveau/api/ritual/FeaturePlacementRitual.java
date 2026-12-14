@@ -8,6 +8,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import oshi.util.tuples.Pair;
@@ -59,12 +60,13 @@ public abstract class FeaturePlacementRitual extends AbstractRitual {
         BlockPos lowerBound = getPos().offset(-checkRadius, 0, -checkRadius).offset(lowerOffset).offset(offsets.getA());
         BlockPos upperBound = getPos().offset(checkRadius, 0, checkRadius).offset(upperOffset).offset(offsets.getB());
         for (BlockPos nextPos : BlockPos.betweenClosed(lowerBound, upperBound)) {
-            double x = nextPos.getX() + 0.5;
-            double y = nextPos.getY() + 0.5;
-            double z = nextPos.getZ() + 0.5;
+            BlockPos surfacePos = getWorld() != null ? getWorld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, nextPos) : nextPos;
+            double x = surfacePos.getX() + 0.5;
+            double y = surfacePos.getY() + 0.5;
+            double z = surfacePos.getZ() + 0.5;
             double dist = BlockUtil.distanceFrom(getWorld(), new Vec3(x, y, z), new Vec3(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5));
             if (dist <= checkRadius) {
-                positions.add(nextPos.immutable());
+                positions.add(surfacePos.immutable());
             }
         }
         Collections.shuffle(positions);
