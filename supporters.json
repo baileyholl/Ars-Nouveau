@@ -161,7 +161,8 @@
     "f3fe9fba-37cd-4bde-8a23-04d4839c06fb",
     "33b0c5de-b0dd-409d-9da9-92f9ee0537d2",
     "bd2097d2-bfe6-4cfa-b680-d153e18ecae3",
-    "f2c18717-155d-45f8-8b14-45791c47a2e4"
+    "f2c18717-155d-45f8-8b14-45791c47a2e4",
+    "236ec405-713b-4d44-9326-9683d4690281"
   ],
   "starbuncleAdoptions": [
     {
@@ -1093,6 +1094,12 @@
       "adopter": "TheRedPawnda",
       "color": "pink",
       "bio": "Silly Lil guy plz give cookies or else"
+    },
+    {
+      "name": "Floofy",
+      "adopter": "Archwoodbuncle",
+      "color": "orange",
+      "bio": "A small starbuncle that likes to steal peoples hearts, and their snacks. Be wary when this lil furry friend is nearby, or else you might find your stash of snacks half gone."
     }
   ]
 }
