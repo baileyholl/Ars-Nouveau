@@ -71,7 +71,7 @@ public class PacketSchematicDownload extends AbstractPacket {
                     return;
                 }
             }
-            minecraft.setScreen(new ViewSchematicScreen(packet.template, packet.id));
+            minecraft.setScreen(new ViewSchematicScreen(packet.template, packet.owner, packet.id, false));
         }
     }
 

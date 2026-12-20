@@ -86,6 +86,7 @@ public class Networking {
         reg.playToServer(PacketCaptureSchematic.TYPE, PacketCaptureSchematic.CODEC, Networking::handle);
         reg.playBidirectional(PacketOpenDrawingCase.TYPE, PacketOpenDrawingCase.CODEC, Networking::handle);
         reg.playToServer(PacketRequestSchematic.TYPE, PacketRequestSchematic.CODEC, Networking::handle);
+        reg.playToServer(PacketPrintSchematic.TYPE, PacketPrintSchematic.CODEC, Networking::handle);
         reg.playToClient(PacketSchematicDownload.TYPE, PacketSchematicDownload.CODEC, Networking::handle);
     }
 

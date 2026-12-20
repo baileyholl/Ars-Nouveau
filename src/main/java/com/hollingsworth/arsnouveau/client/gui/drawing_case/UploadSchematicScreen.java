@@ -20,7 +20,7 @@ public class UploadSchematicScreen extends ViewSchematicScreen {
     BlockPos second;
 
     public UploadSchematicScreen(StructureTemplate template, BlockPos first, BlockPos second) {
-        super(template, "");
+        super(template, "", "", false);
         this.first = first;
         this.second = second;
     }

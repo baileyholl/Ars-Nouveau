@@ -58,12 +58,7 @@ public class SchematicManager {
 
     public static boolean saveSchematic(Player player, BoundingBox bounds, String name) {
         Level level = player.level();
-        name = sanitizeName(name);
-        if (name.isEmpty()) {
-            return false;
-        }
-        int maxDimension = ServerConfig.MAX_SCHEMATIC_DIMENSION.get();
-        if (bounds.getXSpan() > maxDimension || bounds.getYSpan() > maxDimension || bounds.getZSpan() > maxDimension) {
+        if (exceedsMaxDimension(bounds.getXSpan(), bounds.getYSpan(), bounds.getZSpan())) {
             player.displayClientMessage(Component.translatable("ars_nouveau.schematic.too_large"), false);
             return false;
         }
@@ -81,6 +76,20 @@ public class SchematicManager {
         }
         if (ArsNouveau.createLoaded) {
             CreateHandler.clampGlueBoxes(level, AABB.of(bounds), tag);
+        }
+        return saveSchematic(player, tag, name);
+    }
+
+    public static boolean saveSchematic(Player player, CompoundTag tag, String name) {
+        Level level = player.level();
+        name = sanitizeName(name);
+        if (name.isEmpty()) {
+            return false;
+        }
+        ListTag size = tag.getList(StructureTemplate.SIZE_TAG, Tag.TAG_INT);
+        if (size.size() != 3 || exceedsMaxDimension(size.getInt(0), size.getInt(1), size.getInt(2))) {
+            player.displayClientMessage(Component.translatable("ars_nouveau.schematic.too_large"), false);
+            return false;
         }
         Path path = getPath(level, player.getGameProfile().getName(), name);
         try {
@@ -108,6 +117,11 @@ public class SchematicManager {
             Log.getLogger().error("Failed to save schematic {}", path, e);
             return false;
         }
+    }
+
+    private static boolean exceedsMaxDimension(int x, int y, int z) {
+        int maxDimension = ServerConfig.MAX_SCHEMATIC_DIMENSION.get();
+        return x > maxDimension || y > maxDimension || z > maxDimension;
     }
 
     public static StructureTemplate loadSchematic(Level level, SchematicData data) {
