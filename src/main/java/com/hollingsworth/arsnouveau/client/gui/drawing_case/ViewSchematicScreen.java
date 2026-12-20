@@ -40,7 +40,13 @@ public class ViewSchematicScreen extends BaseDrawingCaseScreen{
         preview = new SchematicPreviewWidget(screenLeft + 30, screenTop + 37, structureTemplate);
         addRenderableWidget(preview);
 
-        addRenderableWidget(new FramedImageButton(screenLeft + 170, screenTop + 6, DocAssets.DC_ICON_LIST_BLOCK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+
+        addRenderableWidget(new FramedImageButton(screenLeft + 155, screenTop + 6, DocAssets.DC_ICON_PRINT, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+            List<StatePos> statePos = new StructureRenderData(structureTemplate).statePosCache;
+            Minecraft.getInstance().setScreen(new ViewBlockListScreen(StatePos.getItemList(statePos == null ? new ArrayList<>() : new ArrayList<>(statePos)), this));
+        }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
+
+        addRenderableWidget(new FramedImageButton(screenLeft + 169, screenTop + 6, DocAssets.DC_ICON_LIST_BLOCK, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             List<StatePos> statePos = new StructureRenderData(structureTemplate).statePosCache;
             Minecraft.getInstance().setScreen(new ViewBlockListScreen(StatePos.getItemList(statePos == null ? new ArrayList<>() : new ArrayList<>(statePos)), this));
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));

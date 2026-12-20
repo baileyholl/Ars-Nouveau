@@ -19,12 +19,12 @@ public class BaseDrawingCaseScreen extends BaseScreen {
     @Override
     public void init() {
         super.init();
-        addRenderableWidget(new FramedImageButton(screenLeft + 20, screenTop + 6, DocAssets.DC_ICON_CREATE, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 30, screenTop + 6, DocAssets.DC_ICON_CREATE, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             Minecraft.getInstance().setScreen(null);
             SchematicCaptureEvents.CAPTURE_HANDLER.startCapture();
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
 
-        addRenderableWidget(new FramedImageButton(screenLeft + 34, screenTop + 6, DocAssets.DC_ICON_LIST_SCHEMATIC, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
+        addRenderableWidget(new FramedImageButton(screenLeft + 44, screenTop + 6, DocAssets.DC_ICON_LIST_SCHEMATIC, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             if(!(this instanceof DrawingCaseScreen)){
                 Networking.sendToServer(new PacketOpenDrawingCase());
             }
