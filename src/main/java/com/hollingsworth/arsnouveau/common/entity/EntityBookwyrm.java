@@ -210,6 +210,9 @@ public class EntityBookwyrm extends FlyingMob implements IDispellable, ITooltipP
     @Override
     public void remove(RemovalReason pReason) {
         super.remove(pReason);
+        if (!pReason.shouldDestroy() || lecternPos == null || !level.isLoaded(lecternPos)) {
+            return;
+        }
         CraftingLecternTile tile = getTile();
         if (tile != null) {
             tile.removeBookwyrm(this);
