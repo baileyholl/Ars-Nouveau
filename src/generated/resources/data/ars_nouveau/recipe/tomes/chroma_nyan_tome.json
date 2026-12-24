@@ -1,0 +1,97 @@
+{
+  "type": "ars_nouveau:caster_tome",
+  "color": {
+    "type": "ars_nouveau:constant",
+    "b": 180,
+    "g": 25,
+    "r": 255
+  },
+  "flavour_text": "It's \"easy!\"",
+  "name": "Wavedash",
+  "sound": {},
+  "spell": [
+    "ars_nouveau:glyph_self",
+    "ars_nouveau:glyph_leap",
+    "ars_nouveau:glyph_amplify",
+    "ars_nouveau:glyph_bounce",
+    "ars_nouveau:glyph_amplify",
+    "ars_nouveau:glyph_amplify",
+    "ars_nouveau:glyph_amplify",
+    "ars_nouveau:glyph_amplify",
+    "ars_nouveau:glyph_amplify",
+    "ars_nouveau:glyph_amplify"
+  ],
+  "spellData": {
+    "color": {
+      "type": "ars_nouveau:constant",
+      "b": 180,
+      "g": 25,
+      "r": 255
+    },
+    "name": "Wavedash",
+    "particleTimeline": {
+      "ars_nouveau:self": {
+        "type": "ars_nouveau:self",
+        "onResolvingEffect": {
+          "motion": {
+            "type": "ars_nouveau:burst",
+            "propMap": {}
+          },
+          "particleOptions": {
+            "type": "ars_nouveau:new_glow",
+            "properties": {
+              "ars_nouveau:density": {
+                "density": 20,
+                "radius": 0.05,
+                "spawnType": "SPHERE"
+              },
+              "ars_nouveau:particle_type": {
+                "particleType": "ars_nouveau:new_glow",
+                "subProperties": {
+                  "ars_nouveau:color": {
+                    "particleColor": {
+                      "type": "ars_nouveau:constant",
+                      "b": 255,
+                      "g": 255,
+                      "r": 255
+                    },
+                    "tintDisabled": false
+                  }
+                }
+              },
+              "ars_nouveau:speed": {
+                "xzMaxSpeed": 0.2,
+                "xzMinSpeed": -0.2,
+                "yMaxSpeed": 0.2,
+                "yMinSpeed": -0.2
+              }
+            }
+          }
+        },
+        "resolveSound": {
+          "sound": {
+            "pitch": 0.7,
+            "sound": {
+              "id": "ars_nouveau:wind_charge_burst"
+            },
+            "volume": 2.0
+          }
+        }
+      }
+    },
+    "recipe": [
+      "ars_nouveau:glyph_self",
+      "ars_nouveau:glyph_leap",
+      "ars_nouveau:glyph_amplify",
+      "ars_nouveau:glyph_bounce",
+      "ars_nouveau:glyph_amplify",
+      "ars_nouveau:glyph_amplify",
+      "ars_nouveau:glyph_amplify",
+      "ars_nouveau:glyph_amplify",
+      "ars_nouveau:glyph_amplify",
+      "ars_nouveau:glyph_amplify"
+    ],
+    "sound": {}
+  },
+  "tome_type": "ars_nouveau:caster_tome"
+}
