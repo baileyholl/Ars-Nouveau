@@ -1696,6 +1696,9 @@ public class LangDatagen extends LanguageProvider {
         add("ars_nouveau.qty", "Qty.");
         add("ars_nouveau.total", "Total");
         add("ars_nouveau.schematic.too_large", "Schematic is too large to load.");
+        add("ars_nouveau.gui.confirm", "Confirm");
+        add("ars_nouveau.schematic.confirm_description", "Confirms and dismisses screen.");
+        add("ars_nouveau.schematic.cancel_description", "Cancels and goes back to placement.");
     }
 
     public void addCategory(String key, String value) {

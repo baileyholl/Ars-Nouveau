@@ -258,6 +258,9 @@ public class ClientEvents {
         GuiEntityInfoHUD.lastHovered = null;
         CameraController.setCameraStorage(null);
         PacketSchematicDownload.PENDING_DOWNLOADS.clear();
+        SchematicCaptureEvents.clearStructure();
+        SchematicCaptureEvents.closePlacedRender();
+        SchematicCaptureEvents.CAPTURE_HANDLER.cancelCapture();
     }
 
     @SubscribeEvent

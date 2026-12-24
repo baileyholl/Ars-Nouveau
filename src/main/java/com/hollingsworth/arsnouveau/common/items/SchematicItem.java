@@ -4,6 +4,7 @@ import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
 import com.hollingsworth.arsnouveau.common.block.tile.BuilderGeistTile;
 import com.hollingsworth.arsnouveau.common.compat.CreateHandler;
+import com.hollingsworth.arsnouveau.client.events.SchematicCaptureEvents;
 import com.hollingsworth.arsnouveau.common.items.data.SchematicData;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import com.hollingsworth.arsnouveau.setup.config.ServerConfig;
@@ -20,7 +21,9 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -61,6 +64,23 @@ public class SchematicItem extends ModItem {
             return InteractionResult.SUCCESS;
         }
         return super.useOn(context);
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        SchematicData data = stack.get(DataComponentRegistry.SCHEMATIC);
+        if (data == null || data.size().isEmpty()) {
+            return InteractionResultHolder.pass(stack);
+        }
+        if (level.isClientSide && !data.equals(SchematicCaptureEvents.activeSchematic)) {
+            SchematicCaptureEvents.requestSchematic(data.owner(), data.name(), template -> {
+                if (data.equals(getHeldSchematic(player).get(DataComponentRegistry.SCHEMATIC))) {
+                    SchematicCaptureEvents.startStructureRenderer(data, template);
+                }
+            });
+        }
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     public static ItemStack getHeldSchematic(Player player) {

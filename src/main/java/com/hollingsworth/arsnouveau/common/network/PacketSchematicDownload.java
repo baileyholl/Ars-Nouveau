@@ -2,7 +2,6 @@ package com.hollingsworth.arsnouveau.common.network;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
-import com.hollingsworth.arsnouveau.client.gui.drawing_case.ViewSchematicScreen;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Vec3i;
@@ -19,8 +18,9 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
 
 public class PacketSchematicDownload extends AbstractPacket {
     public static final Type<PacketSchematicDownload> TYPE = new Type<>(ArsNouveau.prefix("schematic_download"));
@@ -34,7 +34,7 @@ public class PacketSchematicDownload extends AbstractPacket {
             PacketSchematicDownload::new
     );
 
-    public static final Set<String> PENDING_DOWNLOADS = new HashSet<>();
+    public static final Map<String, Consumer<StructureTemplate>> PENDING_DOWNLOADS = new HashMap<>();
 
     public String owner;
     public String id;
@@ -53,7 +53,8 @@ public class PacketSchematicDownload extends AbstractPacket {
 
     private static class Handle {
         public static void handle(PacketSchematicDownload packet, Minecraft minecraft, Player player) {
-            if (!PENDING_DOWNLOADS.remove(packet.id)) {
+            Consumer<StructureTemplate> onLoaded = PENDING_DOWNLOADS.remove(packet.id);
+            if (onLoaded == null) {
                 Log.getLogger().warn("Ignoring unrequested schematic download {}", packet.id);
                 return;
             }
@@ -71,7 +72,7 @@ public class PacketSchematicDownload extends AbstractPacket {
                     return;
                 }
             }
-            minecraft.setScreen(new ViewSchematicScreen(packet.template, packet.owner, packet.id, false));
+            onLoaded.accept(packet.template);
         }
     }
 

@@ -60,7 +60,7 @@ public class PacketPrintSchematic extends AbstractPacket {
             return;
         }
         ItemStack stack = ItemsRegistry.SCHEMATIC.get().getDefaultInstance();
-        stack.set(DataComponentRegistry.SCHEMATIC, new SchematicData(id, owner, Optional.of(template.getSize())));
+        stack.set(DataComponentRegistry.SCHEMATIC, new SchematicData(id, owner, Optional.of(template.getSize()), Optional.empty()));
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }

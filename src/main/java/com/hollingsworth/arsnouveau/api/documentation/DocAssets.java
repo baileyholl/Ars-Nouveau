@@ -155,6 +155,8 @@ public class DocAssets {
     public static final BlitInfo STORAGE_TAB_SELECTED = new BlitInfo(ArsNouveau.prefix("textures/gui/storage_tab2_selected.png"), 18, 13);
     public static final BlitInfo SPELL_STYLE_TOOLTIP_ICON = new BlitInfo(ArsNouveau.prefix("textures/gui/doc_icon_spellstyle.png"), 14, 10);
     public static final BlitInfo DC_BACKGROUND = BlitInfo.gui("dc_background.png", 236, 224);
+    public static final BlitInfo DC_BOXLIGHT_OFF = BlitInfo.gui("dc_boxlight_off.png", 4, 7);
+    public static final BlitInfo DC_BOXLIGHT_ON = BlitInfo.gui("dc_boxlight_on.png", 4, 7);
     public static final BlitInfo DC_BORDER_PREVIEW = BlitInfo.gui("dc_border_preview.png", 150, 150);
     public static final BlitInfo DC_BUTTON = BlitInfo.gui("dc_button.png", 12, 12);
     public static final NineSlicedImage DC_BUTTON_FRAME = new NineSlicedImage(DocAssets.DC_BUTTON, 2, 2);
@@ -179,12 +181,13 @@ public class DocAssets {
     public static final BlitInfo DC_ICON_LOCAL = BlitInfo.gui("dc_icon_local.png", 7, 6);
     public static final BlitInfo DC_ICON_MIRROR = BlitInfo.gui("dc_icon_mirror.png", 12, 12);
     public static final BlitInfo DC_ICON_PRINT = BlitInfo.gui("dc_icon_print.png", 12, 12);
+    public static final BlitInfo DC_ICON_RESIZE = BlitInfo.gui("dc_icon_resize.png", 12, 12);
     public static final BlitInfo DC_ICON_ROTATE = BlitInfo.gui("dc_icon_rotate.png", 12, 12);
     public static final BlitInfo DC_ICON_SERVER = BlitInfo.gui("dc_icon_server.png", 9, 6);
     public static final BlitInfo DC_ICON_SERVER_HOVER = BlitInfo.gui("dc_icon_server_hover.png", 9, 6);
     public static final BlitInfo DC_ICON_VERTICAL = BlitInfo.gui("dc_icon_vertical.png", 12, 12);
-    public static final BlitInfo DC_VISUALIZER_TRAY = BlitInfo.gui("dc_visualizer_tray_9slice.png", 16, 16);
-    public static final NineSlicedImage DC_VISUALIZER_TRAY_FRAME = new NineSlicedImage(DocAssets.DC_VISUALIZER_TRAY, 4, 4);
+    public static final BlitInfo DC_VISUALIZER_TRAY = BlitInfo.gui("dc_visualizer_tray_9slice.png", 16, 18);
+    public static final NineSlicedImage DC_VISUALIZER_TRAY_FRAME = new NineSlicedImage(DocAssets.DC_VISUALIZER_TRAY, 5, 6, 5, 5);
 
     public record BlitInfo(ResourceLocation location, int u, int v, int width, int height) {
         public BlitInfo(ResourceLocation location, int width, int height) {

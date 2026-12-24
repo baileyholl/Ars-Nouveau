@@ -21,6 +21,7 @@ public class BaseDrawingCaseScreen extends BaseScreen {
         super.init();
         addRenderableWidget(new FramedImageButton(screenLeft + 30, screenTop + 6, DocAssets.DC_ICON_CREATE, DocAssets.DC_BUTTON.width(), DocAssets.DC_BUTTON.height(), (b) -> {
             Minecraft.getInstance().setScreen(null);
+            SchematicCaptureEvents.clearStructure();
             SchematicCaptureEvents.CAPTURE_HANDLER.startCapture();
         }).withFrame(DocAssets.DC_BUTTON_FRAME, DocAssets.DC_BUTTON_FRAME));
 
