@@ -3,9 +3,11 @@ package com.hollingsworth.arsnouveau.common.items;
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.api.structure.SchematicManager;
 import com.hollingsworth.arsnouveau.common.block.tile.BuilderGeistTile;
+import com.hollingsworth.arsnouveau.common.block.tile.StructureProjectorTile;
 import com.hollingsworth.arsnouveau.common.compat.CreateHandler;
 import com.hollingsworth.arsnouveau.client.events.SchematicCaptureEvents;
 import com.hollingsworth.arsnouveau.common.items.data.SchematicData;
+import com.hollingsworth.arsnouveau.common.items.data.SchematicPlacement;
 import com.hollingsworth.arsnouveau.common.util.Log;
 import com.hollingsworth.arsnouveau.setup.config.ServerConfig;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
@@ -59,9 +61,27 @@ public class SchematicItem extends ModItem {
         BlockPos clickedPos = context.getClickedPos();
         ItemStack stack = context.getItemInHand();
         SchematicData schematicData = stack.get(DataComponentRegistry.SCHEMATIC);
-        if(level.getBlockEntity(clickedPos) instanceof BuilderGeistTile builderGeistTile && schematicData.size().isPresent()){
-            builderGeistTile.setStructure(SchematicManager.loadSchematic(level, schematicData));
-            return InteractionResult.SUCCESS;
+        if(level.getBlockEntity(clickedPos) instanceof StructureProjectorTile projectorTile){
+            if(schematicData == null || schematicData.size().isEmpty()){
+                return InteractionResult.FAIL;
+            }
+            if(!level.isClientSide){
+                projectorTile.setSchematic(schematicData, SchematicManager.loadSchematic(level, schematicData));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if(level.getBlockEntity(clickedPos) instanceof BuilderGeistTile builderGeistTile){
+            if(schematicData == null || schematicData.size().isEmpty() || schematicData.placement().isEmpty()){
+                return InteractionResult.FAIL;
+            }
+            SchematicPlacement placement = schematicData.placement().get();
+            if(!placement.anchor().dimension().equals(level.dimension())){
+                return InteractionResult.FAIL;
+            }
+            if(!level.isClientSide){
+                builderGeistTile.setStructure(SchematicManager.loadSchematic(level, schematicData), placement);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.useOn(context);
     }

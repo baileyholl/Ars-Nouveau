@@ -2,7 +2,6 @@ package com.hollingsworth.arsnouveau.common.network;
 
 import com.hollingsworth.arsnouveau.ArsNouveau;
 import com.hollingsworth.arsnouveau.common.block.tile.PlanariumRenderingTile;
-import com.hollingsworth.arsnouveau.common.block.tile.PlanariumTile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -39,8 +38,8 @@ public class PacketClientRequestDim extends AbstractPacket {
     @Override
     public void onServerReceived(MinecraftServer minecraftServer, ServerPlayer player) {
         super.onServerReceived(minecraftServer, player);
-        if (player.level.getBlockEntity(pos) instanceof PlanariumRenderingTile planariumTile && planariumTile.key != null) {
-            StructureTemplate template = PlanariumTile.dimManager.getTemplate(planariumTile.key);
+        if (player.level.getBlockEntity(pos) instanceof PlanariumRenderingTile planariumTile) {
+            StructureTemplate template = planariumTile.getTemplate();
             if (template != null) {
                 Networking.sendToPlayerClient(new PacketUpdateDimTile(pos, template), player);
             }

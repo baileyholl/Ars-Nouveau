@@ -7,6 +7,7 @@ import com.hollingsworth.arsnouveau.client.particle.ColorPos;
 import com.hollingsworth.arsnouveau.common.block.ITickable;
 import com.hollingsworth.arsnouveau.common.block.tile.schematic.ItemRequirement;
 import com.hollingsworth.arsnouveau.common.block.tile.schematic.SchematicPrinter;
+import com.hollingsworth.arsnouveau.common.items.data.SchematicPlacement;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.nuggets.client.overlay.IWorldTooltipProvider;
 import net.minecraft.core.BlockPos;
@@ -15,10 +16,13 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -40,6 +44,8 @@ public class BuilderGeistTile extends ModdedTile implements ITickable, IWandable
     protected final SchematicPrinter printer = new SchematicPrinter();
     public int progress = 0;
     public BlockPos targetPos;
+    public Rotation rotation = Rotation.NONE;
+    public Mirror mirror = Mirror.NONE;
     private int cooldown;
     private boolean holdTarget;
     public boolean started;
@@ -54,7 +60,7 @@ public class BuilderGeistTile extends ModdedTile implements ITickable, IWandable
             return;
         if (!printer.isLoaded()) {
             holdTarget = false;
-            printer.loadSchematic(structureTemplate, targetPos, new StructurePlaceSettings(), level);
+            printer.loadSchematic(structureTemplate, targetPos, new StructurePlaceSettings().setRotation(rotation).setMirror(mirror), level);
             if (printer.isErrored() || printer.isWorldEmpty())
                 finishPrinting();
             return;
@@ -128,12 +134,17 @@ public class BuilderGeistTile extends ModdedTile implements ITickable, IWandable
         return 40;
     }
 
-    public void setStructure(StructureTemplate structureTemplate) {
-        if(!this.level.isClientSide) {
-            this.structureTemplate = structureTemplate;
-            printer.resetSchematic();
-            updateBlock();
+    public void setStructure(StructureTemplate structureTemplate, SchematicPlacement placement) {
+        if(this.level.isClientSide) {
+            return;
         }
+        this.structureTemplate = structureTemplate;
+        this.targetPos = placement.anchor().pos().above();
+        this.rotation = placement.rotation();
+        this.mirror = placement.mirror();
+        this.progress = 0;
+        printer.resetSchematic();
+        updateBlock();
     }
 
     @Override
@@ -144,6 +155,8 @@ public class BuilderGeistTile extends ModdedTile implements ITickable, IWandable
         }
         tag.putInt("progress", progress);
         NBTUtil.storeNullableBlockPos(tag, "targetPos", targetPos);
+        tag.putString("rotation", rotation.getSerializedName());
+        tag.putString("mirror", mirror.getSerializedName());
         tag.putBoolean("started", started);
     }
 
@@ -156,6 +169,8 @@ public class BuilderGeistTile extends ModdedTile implements ITickable, IWandable
         }
         progress = tag.getInt("progress");
         targetPos = NBTUtil.getNullablePos(tag, "targetPos");
+        rotation = Rotation.CODEC.parse(NbtOps.INSTANCE, tag.get("rotation")).result().orElse(Rotation.NONE);
+        mirror = Mirror.CODEC.parse(NbtOps.INSTANCE, tag.get("mirror")).result().orElse(Mirror.NONE);
         started = tag.getBoolean("started");
     }
 

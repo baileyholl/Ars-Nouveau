@@ -73,7 +73,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
             return;
         structureRenderData.computeIfAbsent(blockEntity.key, (be) -> {
             var data = new StructureRenderData(blockEntity.getTemplate(), blockEntity.lastUpdated);
-            generateRender(data, blockEntity.getLevel(), blockEntity.getBlockPos(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+            generateRender(data, blockEntity.getLevel(), blockEntity.getBlockPos(), Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), renderScale(blockEntity), renderOffset(blockEntity));
             return data;
         });
 
@@ -87,11 +87,13 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
 
 
             float yOffset = renderYOffset(blockEntity);
+            float tileScale = renderScale(blockEntity);
+            float tileOffset = renderOffset(blockEntity);
             for (BlockEntity fakeTile : renderData.fakeRenderingWorld.blockEntityMap.values()) {
                 BlockPos pos = fakeTile.getBlockPos();
                 poseStack.pushPose();
-                poseStack.translate(offset, yOffset + offset, offset);
-                poseStack.scale(scale, scale, scale);
+                poseStack.translate(tileOffset, yOffset + tileOffset, tileOffset);
+                poseStack.scale(tileScale, tileScale, tileScale);
                 poseStack.translate(pos.getX(), pos.getY(), pos.getZ());
                 BlockEntityRenderer renderer = dispatcher.getRenderer(fakeTile);
                 if (fakeTile instanceof PlanariumTile planariumTile) {
@@ -113,6 +115,14 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
 
     public float renderYOffset(PlanariumRenderingTile tile) {
         return 26 * scale;
+    }
+
+    public float renderScale(PlanariumRenderingTile tile) {
+        return scale;
+    }
+
+    public float renderOffset(PlanariumRenderingTile tile) {
+        return offset;
     }
 
     public static void updateCulling(CulledStatePos culledStatePos, PlanariumRenderingWorld fakeRenderingWorld) {
@@ -376,7 +386,13 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
             data.close();
             data = new StructureRenderData(tile.getTemplate(), tile.lastUpdated);
             PlanariumRenderer.structureRenderData.put(tile.key, data);
-            generateRender(data, player.level(), renderPos, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+            float tileScale = scale;
+            float tileOffset = offset;
+            if (Minecraft.getInstance().getBlockEntityRenderDispatcher().getRenderer(tile) instanceof PlanariumRenderer<?> renderer) {
+                tileScale = renderer.renderScale(tile);
+                tileOffset = renderer.renderOffset(tile);
+            }
+            generateRender(data, player.level(), renderPos, Minecraft.getInstance().gameRenderer.getMainCamera().getPosition(), tileScale, tileOffset);
             data.lastUpdatedAt = tile.lastUpdated;
         }
     }
@@ -389,7 +405,7 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
     /**
      * This method creates a Map<RenderType, VertexBuffer> when given an ArrayList<StatePos> statePosCache - its used both here to draw in-game AND in the TemplateManagerGUI.java class
      */
-    public static void generateRender(StructureRenderData data, Level level, BlockPos renderPos, Vec3 cameraPosition) {
+    public static void generateRender(StructureRenderData data, Level level, BlockPos renderPos, Vec3 cameraPosition, float blockScale, float blockOffset) {
         List<CulledStatePos> statePosCache = data.statePosCache;
         Map<RenderType, VertexBuffer> vertexBuffers = data.vertexBuffers;
         if (statePosCache == null || statePosCache.isEmpty()) return;
@@ -413,8 +429,8 @@ public class PlanariumRenderer<T extends PlanariumRenderingTile> implements Bloc
 
             BakedModel ibakedmodel = dispatcher.getBlockModel(renderState);
             matrix.pushPose();
-            matrix.translate(offset, offset, offset);
-            matrix.scale(scale, scale, scale);
+            matrix.translate(blockOffset, blockOffset, blockOffset);
+            matrix.scale(blockScale, blockScale, blockScale);
             matrix.translate(pos.pos.getX(), pos.pos.getY(), pos.pos.getZ());
             for (RenderType renderType : ibakedmodel.getRenderTypes(renderState, random, ModelData.EMPTY)) {
                 //Flowers render weirdly so we use a custom renderer to make them look better. Glass and Flowers are both cutouts, so we only want this for non-cube blocks
