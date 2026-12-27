@@ -137,4 +137,6 @@ public class LibItemNames {
     public static final String ARCHWOOD_BOAT = "archwood_boat";
     public static final String SCHEMATIC = "schematic";
     public static final String DRAWING_CASE = "drawing_case";
+    public static final String BUILDER_GEIST_CHARM = "builder_geist_charm";
+    public static final String BUILDER_GEIST_TOKEN = "builder_geist_token";
 }

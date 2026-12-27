@@ -89,7 +89,7 @@ public class SchematicPrinter {
         compound.putLongArray("DeferredBlocks", deferredBlocks.stream().mapToLong(BlockPos::asLong).toArray());
     }
 
-    public void loadSchematic(StructureTemplate template, BlockPos anchor, StructurePlaceSettings settings, Level originalWorld) {
+    public boolean loadSchematic(StructureTemplate template, BlockPos anchor, StructurePlaceSettings settings, Level originalWorld, boolean keepCursor) {
         schematicAnchor = anchor;
         isErrored = false;
         blockReader = new SchematicLevel(anchor, originalWorld);
@@ -99,15 +99,18 @@ public class SchematicPrinter {
             Log.getLogger().error("Failed to load schematic for printing", e);
             schematicLoaded = true;
             isErrored = true;
-            return;
+            return false;
         }
         BlockPos extraBounds = StructureTemplate.calculateRelativePosition(settings, new BlockPos(template.getSize()).offset(-1, -1, -1));
         BoundingBox bounds = blockReader.getBounds().encapsulate(extraBounds);
+        schematicLoaded = true;
+        if (keepCursor && currentPos != null && bounds.isInside(currentPos))
+            return true;
         printingEntityIndex = -1;
         printStage = PrintStage.BLOCKS;
         deferredBlocks.clear();
         currentPos = new BlockPos(bounds.minX() - 1, bounds.minY(), bounds.minZ());
-        schematicLoaded = true;
+        return false;
     }
 
     public void resetSchematic() {
@@ -228,6 +231,23 @@ public class SchematicPrinter {
             return ItemRequirement.of(blockReader.getEntityList().get(printingEntityIndex));
         BlockPos target = getCurrentTarget();
         return ItemRequirement.of(setZeroAge(blockReader.getBlockState(target)), blockReader.getBlockEntity(target));
+    }
+
+    public record BuildTask(BlockPos pos, @Nullable BlockState state, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemRequirement requirement) {
+    }
+
+    @Nullable
+    public BuildTask getCurrentTask() {
+        BlockPos target = getCurrentTarget();
+        if (printStage == PrintStage.ENTITIES) {
+            Entity entity = blockReader.getEntityList().get(printingEntityIndex);
+            ItemRequirement requirement = ItemRequirement.of(entity);
+            return requirement.isInvalid() ? null : new BuildTask(target, null, null, entity, requirement);
+        }
+        BlockState state = setZeroAge(blockReader.getBlockState(target));
+        BlockEntity blockEntity = blockReader.getBlockEntity(target);
+        ItemRequirement requirement = ItemRequirement.of(state, blockEntity);
+        return requirement.isInvalid() ? null : new BuildTask(target, state, blockEntity, null, requirement);
     }
 
     public boolean advanceCurrentPos() {

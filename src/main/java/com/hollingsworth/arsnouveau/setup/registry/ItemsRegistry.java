@@ -241,6 +241,8 @@ public class ItemsRegistry {
     public static final ItemRegistryWrapper<JumpingRing> JUMP_RING = register(LibItemNames.JUMP_RING, JumpingRing::new);
     public static final ItemRegistryWrapper<AlakarkinosCharm> ALAKARKINOS_CHARM = register(LibItemNames.ALAKARKINOS_CHARM, AlakarkinosCharm::new);
     public static final ItemRegistryWrapper<Item> ALAKARKINOS_SHARD = register(LibItemNames.ALAKARKINOS_SHARD, () -> new ModItem().withTooltip("tooltip.alakarkinos_shard1").withTooltip(Component.translatable("tooltip.alakarkinos_shard2").withStyle(LORE_STYLE)));
+    public static final ItemRegistryWrapper<BuilderGeistCharm> BUILDER_GEIST_CHARM = register(LibItemNames.BUILDER_GEIST_CHARM, BuilderGeistCharm::new);
+    public static final ItemRegistryWrapper<Item> BUILDER_GEIST_TOKEN = register(LibItemNames.BUILDER_GEIST_TOKEN, ModItem::new);
 
     public static final DeferredHolder<Item, BannerPatternItem> ARS_STENCIL = createPatternItem("ars_stencil", Rarity.UNCOMMON);
     public static final ItemRegistryWrapper<Item> ENCHANTERS_GAUNTLET = register(LibItemNames.ENCHANTERS_GAUNTLET, EnchantersGauntlet::new);
