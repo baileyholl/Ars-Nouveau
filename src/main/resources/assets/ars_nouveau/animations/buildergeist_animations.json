@@ -1,0 +1,28 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"idle": {
+			"loop": true,
+			"bones": {
+				"buildergeist": {
+					"position": {
+						"vector": [0, "Math.sin(query.anim_time * speed)", 0]
+					}
+				},
+				"frame": {
+					"rotation": {
+						"vector": ["Math.cos(query.anim_time * speed) * 5 - 285", 0, "Math.sin(query.anim_time * speed) * 2"]
+					}
+				},
+				"core": {
+					"rotation": {
+						"vector": ["-Math.cos(query.anim_time * speed) * 3", 0, 0]
+					},
+					"position": {
+						"vector": [0, "Math.sin(query.anim_time * speed - 60) * 0.75", 0]
+					}
+				}
+			}
+		}
+	}
+}

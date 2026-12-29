@@ -1,10 +1,11 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
-import com.hollingsworth.arsnouveau.common.block.tile.BuilderGeistTile;
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
+import com.hollingsworth.arsnouveau.common.block.tile.BuilderGeistTile;
 import com.hollingsworth.arsnouveau.common.entity.statemachine.IStateEvent;
 import com.hollingsworth.arsnouveau.common.entity.statemachine.SimpleStateMachine;
 import com.hollingsworth.arsnouveau.common.entity.statemachine.buildergeist.BuilderGeistState;
+import com.hollingsworth.arsnouveau.common.entity.statemachine.buildergeist.GeistIdleState;
 import com.hollingsworth.arsnouveau.common.items.data.ICharmSerializable;
 import com.hollingsworth.arsnouveau.common.items.data.PersistentFamiliarData;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
@@ -14,23 +15,33 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BuilderGeist extends PathfinderMob implements ICharmSerializable {
+public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerializable, GeoEntity {
 
-    public SimpleStateMachine<BuilderGeistState, IStateEvent> stateMachine = new SimpleStateMachine<>(new BuilderGeistState(this));
+    public SimpleStateMachine<BuilderGeistState, IStateEvent> stateMachine = new SimpleStateMachine<>(new GeistIdleState(this));
     public @Nullable BlockPos homePos;
+    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public BuilderGeist(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
+        this.moveControl = new FlyingMoveControl(this, 10, true);
     }
 
     public BuilderGeist(Level level) {
@@ -39,7 +50,9 @@ public class BuilderGeist extends PathfinderMob implements ICharmSerializable {
 
     @Override
     public void tick() {
+        this.noPhysics = true;
         super.tick();
+        this.noPhysics = false;
         if (level.isClientSide) {
             return;
         }
@@ -75,6 +88,19 @@ public class BuilderGeist extends PathfinderMob implements ICharmSerializable {
         return null;
     }
 
+    protected PathNavigation createNavigation(Level worldIn) {
+        FlyingPathNavigation flyingpathnavigator = new FlyingPathNavigation(this, worldIn);
+        flyingpathnavigator.setCanOpenDoors(true);
+        flyingpathnavigator.setCanFloat(true);
+        flyingpathnavigator.setCanPassDoors(true);
+        return flyingpathnavigator;
+    }
+
+    @Override
+    protected void dropExperience(@Nullable Entity entity) {
+
+    }
+
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
@@ -89,7 +115,17 @@ public class BuilderGeist extends PathfinderMob implements ICharmSerializable {
         homePos = compound.contains("homePos") ? BlockPos.of(compound.getLong("homePos")) : null;
     }
 
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return cache;
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.MOVEMENT_SPEED, 0.3D);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.MOVEMENT_SPEED, 0.3D).add(Attributes.FLYING_SPEED, Attributes.FLYING_SPEED.value().getDefaultValue());
     }
 }
