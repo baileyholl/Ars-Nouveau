@@ -18,11 +18,15 @@ public class BuilderGeistCharm extends AbstractSummonCharm {
         if (!(world.getBlockEntity(pos) instanceof BuilderGeistTile tile)) {
             return InteractionResult.PASS;
         }
+        if(world.isClientSide){
+            return InteractionResult.PASS;
+        }
         BuilderGeist geist = new BuilderGeist(world);
         geist.homePos = pos;
         geist.fromCharmData(context.getItemInHand().getOrDefault(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, new PersistentFamiliarData()));
         geist.setPos(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
         world.addFreshEntity(geist);
+        tile.assignedGeist = geist.getUUID();
         return InteractionResult.SUCCESS;
     }
 

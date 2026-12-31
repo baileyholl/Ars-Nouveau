@@ -6,20 +6,20 @@
 			"bones": {
 				"buildergeist": {
 					"position": {
-						"vector": [0, "Math.sin(query.anim_time * speed)", 0]
+						"vector": [0, "Math.sin(query.anim_time * 100)", 0]
 					}
 				},
 				"frame": {
 					"rotation": {
-						"vector": ["Math.cos(query.anim_time * speed) * 5 - 285", 0, "Math.sin(query.anim_time * speed) * 2"]
+						"vector": ["Math.cos(query.anim_time * 100) * 5 - 285", 0, "Math.sin(query.anim_time * 100) * 2"]
 					}
 				},
 				"core": {
 					"rotation": {
-						"vector": ["-Math.cos(query.anim_time * speed) * 3", 0, 0]
+						"vector": ["-Math.cos(query.anim_time * 100) * 3", 0, 0]
 					},
 					"position": {
-						"vector": [0, "Math.sin(query.anim_time * speed - 60) * 0.75", 0]
+						"vector": [0, "Math.sin(query.anim_time * 100 - 60) * 0.75", 0]
 					}
 				}
 			}

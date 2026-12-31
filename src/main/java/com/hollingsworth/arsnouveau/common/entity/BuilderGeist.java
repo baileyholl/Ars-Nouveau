@@ -1,6 +1,7 @@
 package com.hollingsworth.arsnouveau.common.entity;
 
 import com.hollingsworth.arsnouveau.api.ANFakePlayer;
+import com.hollingsworth.arsnouveau.api.util.SummonUtil;
 import com.hollingsworth.arsnouveau.common.block.tile.BuilderGeistTile;
 import com.hollingsworth.arsnouveau.common.entity.statemachine.IStateEvent;
 import com.hollingsworth.arsnouveau.common.entity.statemachine.SimpleStateMachine;
@@ -21,7 +22,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -31,6 +31,9 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerializable, GeoEntity {
@@ -41,7 +44,7 @@ public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerial
 
     public BuilderGeist(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new FlyingMoveControl(this, 10, true);
+        this.moveControl = new StraightFlyingMoveControl(this, 10);
     }
 
     public BuilderGeist(Level level) {
@@ -56,7 +59,8 @@ public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerial
         if (level.isClientSide) {
             return;
         }
-        if (homePos == null || !(level.getBlockEntity(homePos) instanceof BuilderGeistTile)) {
+        SummonUtil.healOverTime(this);
+        if (homePos == null || !(level.getBlockEntity(homePos) instanceof BuilderGeistTile geistTile) || geistTile.assignedGeist == null || !geistTile.assignedGeist.equals(getUUID())) {
             hurt(level.damageSources().playerAttack(ANFakePlayer.getPlayer((ServerLevel) level)), 99);
             return;
         }
@@ -76,9 +80,13 @@ public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerial
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), getStack()));
+    }
+
+    public ItemStack getStack(){
         ItemStack stack = new ItemStack(ItemsRegistry.BUILDER_GEIST_CHARM);
         stack.set(DataComponentRegistry.PERSISTENT_FAMILIAR_DATA, createCharmData());
-        level.addFreshEntity(new ItemEntity(level, getX(), getY(), getZ(), stack));
+        return stack;
     }
 
     public @Nullable BuilderGeistTile getHome() {
@@ -97,9 +105,7 @@ public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerial
     }
 
     @Override
-    protected void dropExperience(@Nullable Entity entity) {
-
-    }
+    protected void dropExperience(@Nullable Entity entity) {}
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
@@ -117,7 +123,10 @@ public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerial
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-
+        controllers.add(new AnimationController<>(this, "idleController", 1, (event) ->{
+            event.getController().setAnimation(RawAnimation.begin().thenPlay("idle"));
+            return PlayState.CONTINUE;
+        }));
     }
 
     @Override
@@ -126,6 +135,6 @@ public class BuilderGeist extends AbstractFlyingCreature implements ICharmSerial
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.MOVEMENT_SPEED, 0.3D).add(Attributes.FLYING_SPEED, Attributes.FLYING_SPEED.value().getDefaultValue());
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.MOVEMENT_SPEED, 0.5D).add(Attributes.FLYING_SPEED, 0.5f);
     }
 }

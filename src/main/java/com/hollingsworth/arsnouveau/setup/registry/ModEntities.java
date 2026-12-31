@@ -325,7 +325,7 @@ public class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BuilderGeist>> BUILDER_GEIST = registerEntity(
             LibEntityNames.BUILDER_GEIST,
             EntityType.Builder.<BuilderGeist>of(BuilderGeist::new, MobCategory.MISC)
-                    .sized(0.4F, 0.8F)
+                    .sized(0.4F, 0.65F)
                     .clientTrackingRange(8));
 
     @SubscribeEvent

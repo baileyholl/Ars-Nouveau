@@ -26,6 +26,7 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
+import java.util.UUID;
 
 public class BuilderGeistTile extends ModdedTile implements GeoBlockEntity, IWorldTooltipProvider {
     public static final int SCAN_LIMIT_PER_TICK = 256;
@@ -37,6 +38,7 @@ public class BuilderGeistTile extends ModdedTile implements GeoBlockEntity, IWor
     public Mirror mirror = Mirror.NONE;
     public boolean started;
     private @Nullable BuildTask currentTask;
+    public UUID assignedGeist;
 
     public BuilderGeistTile(BlockPos pos, BlockState state) {
         super(BlockRegistry.BUILDER_GEIST_TILE, pos, state);
@@ -143,6 +145,9 @@ public class BuilderGeistTile extends ModdedTile implements GeoBlockEntity, IWor
         tag.putString("rotation", rotation.getSerializedName());
         tag.putString("mirror", mirror.getSerializedName());
         tag.putBoolean("started", started);
+        if(assignedGeist != null){
+            tag.putUUID("assignedGeist", assignedGeist);
+        }
         CompoundTag printerTag = new CompoundTag();
         printer.write(printerTag);
         tag.put("printer", printerTag);
@@ -159,6 +164,9 @@ public class BuilderGeistTile extends ModdedTile implements GeoBlockEntity, IWor
         rotation = Rotation.CODEC.parse(NbtOps.INSTANCE, tag.get("rotation")).result().orElse(Rotation.NONE);
         mirror = Mirror.CODEC.parse(NbtOps.INSTANCE, tag.get("mirror")).result().orElse(Mirror.NONE);
         started = tag.getBoolean("started");
+        if(tag.contains("assignedGeist")){
+            assignedGeist = tag.getUUID("assignedGeist");
+        }
         if (tag.contains("printer"))
             printer.fromTag(tag.getCompound("printer"), false);
     }
